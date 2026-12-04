@@ -189,3 +189,17 @@ once per IP with the free service ip-api.com, which receives that IP, and cached
 90 days and can be erased per visitor. The analysis page tells visitors that this is saved.
 Behind your own web server or proxy, pass the visitor's address in `X-Forwarded-For` from the same machine;
 a forwarded address is only trusted when the request comes from this computer or the local network.
+
+## Put it online (Render)
+
+The repository has a `Dockerfile` (builds the Angular pages and serves them from the Spring Boot backend, so the
+whole site is one address) and a `render.yaml` blueprint (the website plus a PostgreSQL database).
+
+1. Sign in at https://render.com with GitHub.
+2. **New > Blueprint**, pick this repository, and press **Apply**.
+3. Fill in `ADMIN_KEY` and `MODERATOR_KEY` (the team console passwords). `ANTHROPIC_API_KEY` is optional.
+4. The first build takes about 10 minutes. The site is then at `https://<service-name>.onrender.com`,
+   and the team console at `/admin.html`.
+
+Free plan limits: the site sleeps after 15 minutes without visitors (the next visit waits about a minute),
+and the free database expires after 30 days unless upgraded.

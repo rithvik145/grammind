@@ -7,3 +7,5 @@ backend/target/
 frontend/node_modules/
 frontend/dist/
 frontend/.angular/
+# website pages copied in by the Docker build
+backend/src/main/resources/static/

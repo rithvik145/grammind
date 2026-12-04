@@ -116,16 +116,21 @@ public class ActivityController {
     // ---------- IP address and approximate place ----------
 
     /**
-     * The visitor's address. A forwarded address is trusted only from a proxy on this machine (the site's own dev server),
-     * and only the last entry, which that proxy added; earlier entries come from the visitor and could be made up.
+     * The visitor's address. A forwarded address is trusted only when the request came through a proxy on this machine
+     * or the hosting provider's private network. Proxies add addresses on the right, so the right-most public address is
+     * the one the first trusted proxy saw; anything further left was sent by the visitor and could be made up.
      */
     private static String ipOf(HttpServletRequest req) {
         String remote = req.getRemoteAddr();
         String fwd = req.getHeader("X-Forwarded-For");
         if (fwd != null && !fwd.isBlank() && isLocal(remote)) {
             String[] hops = fwd.split(",");
-            String last = hops[hops.length - 1].strip();
-            if (last.matches("[0-9a-fA-F:.]{2,45}")) return last.replaceFirst("^::ffff:", "");
+            for (int i = hops.length - 1; i >= 0; i--) {
+                String hop = hops[i].strip().replaceFirst("^::ffff:", "");
+                if (!hop.matches("[0-9a-fA-F:.]{2,45}")) break;
+                if (!isLocal(hop)) return hop;
+                if (i == 0) return hop;
+            }
         }
         return remote == null ? "" : remote.replaceFirst("^::ffff:", "");
     }

@@ -1,0 +1,34 @@
+# Render blueprint: the GRAMMIND website (Docker) and its PostgreSQL database.
+# In Render: New > Blueprint > pick this repository. You are asked for the values marked sync: false.
+databases:
+  - name: grammind-db
+    plan: free
+    databaseName: grammind
+    user: grammind
+
+services:
+  - type: web
+    name: grammind
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: grammind-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: grammind-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: grammind-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: grammind-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: grammind-db, property: password }
+      # team console passwords for the built-in "admin" (limited) and "moderator" (full) accounts
+      - key: ADMIN_KEY
+        sync: false
+      - key: MODERATOR_KEY
+        sync: false
+      # optional: Gigi AI
+      - key: ANTHROPIC_API_KEY
+        sync: false
