@@ -3,27 +3,45 @@ import { FormsModule } from '@angular/forms';
 import { Api, errorText, Query } from '../core/api.service';
 import { Preset } from '../core/models';
 
-interface Field { key: string; label: string; type: 'text' | 'number' | 'select'; options?: string[]; hint?: string; }
+/** One choice in a list: the value sent to the server and the words people see. */
+interface Opt { v: string; l: string; }
+/**
+ * How a filter is shown. Everything is picked from a list except the free-text search:
+ * state and district lists come from the Census data, "places" is a tick list of the chosen state's districts.
+ */
+interface Field { key: string; label: string; type: 'text' | 'select' | 'state' | 'district' | 'places'; options?: Opt[]; }
+
+const o = (v: string, l: string): Opt => ({ v, l });
+const ANY = o('', 'Any');
+const RUPEES: Opt[] = [o('10000', 'Rs 10,000'), o('25000', 'Rs 25,000'), o('50000', 'Rs 50,000'), o('100000', 'Rs 1 lakh'),
+  o('200000', 'Rs 2 lakh'), o('500000', 'Rs 5 lakh'), o('1000000', 'Rs 10 lakh'), o('2500000', 'Rs 25 lakh'), o('5000000', 'Rs 50 lakh')];
 
 const FIELDS: Record<string, Field[]> = {
   listings: [
-    { key: 'q', label: 'Search', type: 'text' }, { key: 'state', label: 'State', type: 'text' }, { key: 'district', label: 'District', type: 'text' },
-    { key: 'sector', label: 'Sector', type: 'select', options: ['', 'agri', 'dairy', 'poultry', 'food', 'manufacturing', 'service', 'trade', 'handicraft', 'textile'] },
-    { key: 'risk', label: 'Risk', type: 'select', options: ['', 'Low', 'Moderate', 'High'] },
-    { key: 'minFunding', label: 'Needs at least (Rs)', type: 'number' }, { key: 'maxFunding', label: 'Needs at most (Rs)', type: 'number' },
-    { key: 'sort', label: 'Sort', type: 'select', options: ['newest', 'funding_asc', 'funding_desc', 'dscr'] },
+    { key: 'q', label: 'Search (optional)', type: 'text' },
+    { key: 'state', label: 'State', type: 'state' }, { key: 'district', label: 'District', type: 'district' },
+    { key: 'sector', label: 'Sector', type: 'select', options: [ANY, o('agri', 'Agriculture'), o('dairy', 'Dairy'), o('poultry', 'Poultry'),
+      o('food', 'Food processing'), o('manufacturing', 'Manufacturing'), o('service', 'Services'), o('trade', 'Trade / shop'),
+      o('handicraft', 'Handicraft'), o('textile', 'Textile')] },
+    { key: 'risk', label: 'Risk', type: 'select', options: [ANY, o('Low', 'Low'), o('Moderate', 'Moderate'), o('High', 'High')] },
+    { key: 'minFunding', label: 'Needs at least', type: 'select', options: [ANY, ...RUPEES] },
+    { key: 'maxFunding', label: 'Needs at most', type: 'select', options: [ANY, ...RUPEES] },
+    { key: 'sort', label: 'Sort by', type: 'select', options: [o('newest', 'Newest first'), o('funding_asc', 'Smallest funding first'),
+      o('funding_desc', 'Largest funding first'), o('dscr', 'Best repayment cover first')] },
   ],
   interests: [
-    { key: 'status', label: 'Stage', type: 'select', options: ['', 'NEW', 'UNDER_REVIEW', 'MATCHED', 'CLOSED'] },
-    { key: 'state', label: 'State', type: 'text' }, { key: 'district', label: 'District', type: 'text' },
-    { key: 'minAmount', label: 'Amount at least (Rs)', type: 'number' }, { key: 'maxAmount', label: 'Amount at most (Rs)', type: 'number' },
+    { key: 'status', label: 'Stage', type: 'select', options: [ANY, o('NEW', 'New'), o('UNDER_REVIEW', 'Under review'), o('MATCHED', 'Matched'), o('CLOSED', 'Closed')] },
+    { key: 'state', label: 'State', type: 'state' }, { key: 'district', label: 'District', type: 'district' },
+    { key: 'minAmount', label: 'Amount at least', type: 'select', options: [ANY, ...RUPEES] },
+    { key: 'maxAmount', label: 'Amount at most', type: 'select', options: [ANY, ...RUPEES] },
   ],
   census: [
-    { key: 'level', label: 'Level', type: 'select', options: ['district', 'subdistrict'] },
-    { key: 'state', label: 'State', type: 'text' }, { key: 'district', label: 'District (for sub-districts)', type: 'text' },
-    { key: 'places', label: 'Compare only these (comma separated)', type: 'text', hint: 'e.g. Thane, Pune, Nashik' },
-    { key: 'sort', label: 'Sort', type: 'select', options: ['score', 'population', 'listings', 'demand', 'name'] },
-    { key: 'limit', label: 'Rows', type: 'number' },
+    { key: 'level', label: 'Compare', type: 'select', options: [o('district', 'Districts'), o('subdistrict', 'Sub-districts (blocks / taluks)')] },
+    { key: 'state', label: 'State', type: 'state' }, { key: 'district', label: 'District (for sub-districts)', type: 'district' },
+    { key: 'sort', label: 'Sort by', type: 'select', options: [o('score', 'Opportunity score'), o('population', 'Population'),
+      o('listings', 'Listings'), o('demand', 'Demand'), o('name', 'Name (A to Z)')] },
+    { key: 'limit', label: 'Rows', type: 'select', options: [o('10', '10'), o('25', '25'), o('50', '50'), o('100', '100'), o('500', '500')] },
+    { key: 'places', label: 'Compare only these places (optional)', type: 'places' },
   ],
 };
 
@@ -36,7 +54,7 @@ const TITLES: Record<string, string> = {
   imports: [FormsModule],
   template: `
     <h1>Reports &amp; export</h1>
-    <p class="sub">Filter, preview and download as CSV, Excel or PDF. Save the filters as a preset to reuse them.</p>
+    <p class="sub">Pick what you want to see, preview it, and download as CSV, Excel or PDF. Save your choices as a preset to reuse them.</p>
 
     <div class="split">
       <section>
@@ -49,12 +67,51 @@ const TITLES: Record<string, string> = {
           </div>
           <div class="row" style="margin-top:10px">
             @for (f of fields(); track f.key) {
-              <label class="f"><span>{{ f.label }}</span>
-                @if (f.type === 'select') {
-                  <select [name]="f.key" [(ngModel)]="filters[f.key]">@for (o of f.options; track o) { <option [value]="o">{{ o || 'Any' }}</option> }</select>
-                } @else {
-                  <input [name]="f.key" [type]="f.type" [placeholder]="f.hint ?? ''" [(ngModel)]="filters[f.key]">
-                }</label>
+              @switch (f.type) {
+                @case ('state') {
+                  <label class="f"><span>{{ f.label }}</span>
+                    <select [name]="f.key" [ngModel]="filters[f.key]" (ngModelChange)="pickState($event)">
+                      <option value="">All states</option>
+                      @for (s of states(); track s) { <option [value]="s">{{ s }}</option> }
+                    </select></label>
+                }
+                @case ('district') {
+                  <label class="f"><span>{{ f.label }}</span>
+                    <select [name]="f.key" [ngModel]="filters[f.key]" (ngModelChange)="pickDistrict($event)" [disabled]="!filters['state']">
+                      <option value="">{{ filters['state'] ? 'All districts' : 'Pick a state first' }}</option>
+                      @for (d of districts(); track d) { <option [value]="d">{{ d }}</option> }
+                    </select></label>
+                }
+                @case ('places') {
+                  <fieldset class="places">
+                    <legend>{{ f.label }}</legend>
+                    @if (placeList().length) {
+                      <div class="row tight" style="margin-bottom:6px">
+                        <button type="button" class="ghost small" (click)="setPlaces(placeList())">Tick all</button>
+                        <button type="button" class="ghost small" (click)="setPlaces([])">Clear</button>
+                        <span class="muted">{{ picked().length ? picked().length + ' ticked' : 'None ticked: all are compared' }}</span>
+                      </div>
+                      <div class="ticks">
+                        @for (p of placeList(); track p) {
+                          <label><input type="checkbox" [checked]="picked().includes(p)" (change)="togglePlace(p)"> {{ p }}</label>
+                        }
+                      </div>
+                    } @else {
+                      <p class="muted">{{ filters['level'] === 'subdistrict' ? 'Pick a state and a district to tick its sub-districts.' : 'Pick a state to tick its districts.' }}</p>
+                    }
+                  </fieldset>
+                }
+                @case ('select') {
+                  <label class="f"><span>{{ f.label }}</span>
+                    <select [name]="f.key" [ngModel]="filters[f.key]" (ngModelChange)="set(f.key, $event)">
+                      @for (x of f.options; track x.v) { <option [value]="x.v">{{ x.l }}</option> }
+                    </select></label>
+                }
+                @default {
+                  <label class="f grow"><span>{{ f.label }}</span>
+                    <input [name]="f.key" type="search" placeholder="Business name, village or ID" [(ngModel)]="filters[f.key]"></label>
+                }
+              }
             }
           </div>
           <div class="row" style="margin-top:12px">
@@ -93,6 +150,13 @@ const TITLES: Record<string, string> = {
       </aside>
     </div>
   `,
+  styles: [`
+    fieldset.places{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:0;flex:1 1 100%;min-width:0}
+    fieldset.places legend{font-weight:600;font-size:14px;padding:0 4px}
+    .ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 12px;max-height:220px;overflow:auto;font-size:14px}
+    .ticks label{display:flex;gap:6px;align-items:center}
+    button.small{padding:3px 10px;font-size:13px}
+  `],
 })
 export class ReportsPage implements OnInit {
   private api = inject(Api);
@@ -105,23 +169,101 @@ export class ReportsPage implements OnInit {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly msg = signal('');
+  readonly states = signal<string[]>([]);
+  /** today's states and districts (Telangana, Ladakh and newer districts included), for listings and interests */
+  private today: { state: string; districts: string[] }[] = [];
+  /** Census 2011 names, for the census report: its data uses the 2011 states and districts */
+  private censusStates: string[] = [];
+  private seq = 0;
+  readonly districts = signal<string[]>([]);
+  /** districts (or sub-districts) that can be ticked for the census comparison */
+  readonly placeList = signal<string[]>([]);
+  readonly picked = signal<string[]>([]);
   filters: Record<string, string> = {};
   format = 'csv';
   presetName = '';
 
-  ngOnInit() { this.setReport('listings'); this.loadPresets(); }
+  async ngOnInit() {
+    this.setReport('listings');
+    this.loadPresets();
+    await Promise.all([
+      fetch('/data/states.json').then(r => r.json()).then(d => { this.today = d; }).catch(() => { /* lists stay empty */ }),
+      this.api.states().then(r => { this.censusStates = r.rows.map(x => x.name).sort((a, b) => a.localeCompare(b)); }).catch(() => { /* lists stay empty */ }),
+    ]);
+    this.fillStates();
+  }
+
+  private fillStates() {
+    this.states.set(this.report() === 'census' ? this.censusStates : this.today.map(s => s.state));
+  }
+
+  private async districtsOf(state: string): Promise<string[]> {
+    if (!state) return [];
+    if (this.report() !== 'census') return this.today.find(s => s.state === state)?.districts ?? [];
+    try { return (await this.api.districts(state)).rows.map(r => r.name).sort((a, b) => a.localeCompare(b)); } catch { return []; }
+  }
 
   setReport(r: string) {
     this.report.set(r);
     this.fields.set(FIELDS[r]);
+    this.fillStates();
     this.reset(false);
     this.refresh();
   }
 
   reset(refresh = true) {
     this.filters = {};
-    for (const f of this.fields()) this.filters[f.key] = f.type === 'select' ? (f.options?.[0] ?? '') : '';
+    for (const f of this.fields()) this.filters[f.key] = f.type === 'select' ? (f.options?.[0]?.v ?? '') : '';
     if (this.report() === 'census') this.filters['limit'] = '50';
+    this.districts.set([]); this.placeList.set([]); this.picked.set([]);
+    if (refresh) this.refresh();
+  }
+
+  set(key: string, v: string) {
+    this.filters[key] = v;
+    if (key === 'level') { this.picked.set([]); this.filters['places'] = ''; this.loadPlaces(); }
+    this.refresh();
+  }
+
+  async pickState(s: string) {
+    this.filters['state'] = s;
+    this.filters['district'] = '';
+    this.districts.set([]);
+    this.setPlaces([], false);
+    this.districts.set(await this.districtsOf(s));
+    await this.loadPlaces();
+    this.refresh();
+  }
+
+  async pickDistrict(d: string) {
+    this.filters['district'] = d;
+    this.setPlaces([], false);
+    await this.loadPlaces();
+    this.refresh();
+  }
+
+  /** what the census tick list shows: the state's districts, or the district's sub-districts */
+  private async loadPlaces() {
+    if (this.report() !== 'census') return;
+    const s = this.filters['state'], d = this.filters['district'];
+    if (this.filters['level'] === 'subdistrict') {
+      if (!s || !d) { this.placeList.set([]); return; }
+      try { this.placeList.set((await this.api.subdistricts(s, d)).rows.map(r => r.name).sort((a, b) => a.localeCompare(b))); } catch { this.placeList.set([]); }
+    } else {
+      this.placeList.set(s ? this.districts() : []);
+    }
+  }
+
+  togglePlace(p: string) {
+    const now = this.picked();
+    this.setPlaces(now.includes(p) ? now.filter(x => x !== p) : [...now, p]);
+  }
+
+  setPlaces(list: string[], refresh = true) {
+    // ticking every place is the same as ticking none
+    const all = list.length && list.length === this.placeList().length;
+    this.picked.set(all ? [...list] : list);
+    this.filters['places'] = all ? '' : list.join(',');
     if (refresh) this.refresh();
   }
 
@@ -133,8 +275,10 @@ export class ReportsPage implements OnInit {
 
   async refresh() {
     this.error.set(''); this.msg.set('');
-    try { this.pv.set(await this.api.preview(this.report(), this.query())); }
-    catch (e) { this.pv.set(null); this.error.set(errorText(e)); }
+    // only the newest request may update the preview: quick clicks can answer out of order
+    const n = ++this.seq;
+    try { const r = await this.api.preview(this.report(), this.query()); if (n === this.seq) this.pv.set(r); }
+    catch (e) { if (n === this.seq) { this.pv.set(null); this.error.set(errorText(e)); } }
   }
 
   async download() {
@@ -157,12 +301,18 @@ export class ReportsPage implements OnInit {
     } catch (e) { this.error.set(errorText(e)); }
   }
 
-  apply(p: Preset) {
+  async apply(p: Preset) {
     this.report.set(p.report);
     this.fields.set(FIELDS[p.report]);
+    this.fillStates();
     this.reset(false);
-    Object.assign(this.filters, p.filters);
+    const saved = { ...p.filters } as Record<string, string>;
+    Object.assign(this.filters, saved);
     this.format = p.format;
+    // fill the dependent lists so the saved district and places show as chosen
+    this.districts.set(await this.districtsOf(saved['state'] ?? ''));
+    await this.loadPlaces();
+    this.picked.set(saved['places'] ? saved['places'].split(',').map(x => x.trim()).filter(Boolean) : []);
     this.refresh();
   }
 
