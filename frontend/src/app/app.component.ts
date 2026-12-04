@@ -41,9 +41,15 @@ import { GigiComponent } from './components/gigi.component';
           @for (l of links; track l.path) {
             <a [routerLink]="l.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: l.path === '/home' }" (click)="menu.set(false)">{{ l.label }}</a>
           }
+          <!-- on phones these live in the menu instead of the header row -->
+          <div class="menu-extra">
+            <a routerLink="/account" routerLinkActive="on" (click)="menu.set(false)">Account</a>
+            <a href="/admin.html">Team sign-in</a>
+            <label class="switch"><input type="checkbox" [checked]="net.lite()" (change)="net.setLite(!net.lite())"> <span>Low data mode</span></label>
+          </div>
         </nav>
         <div class="tools">
-          <label class="switch" title="Smaller downloads, no charts or map - for slow connections">
+          <label class="switch wide-only" title="Smaller downloads, no charts or map - for slow connections">
             <input type="checkbox" [checked]="net.lite()" (change)="net.setLite(!net.lite())"> <span>Low data</span>
           </label>
           <div class="bellwrap">
@@ -62,8 +68,8 @@ import { GigiComponent } from './components/gigi.component';
               </div>
             }
           </div>
-          <a class="ghost" routerLink="/account" title="Recovery code and alerts">Account</a>
-          <a class="ghost" href="/admin.html" title="Team sign-in">Team</a>
+          <a class="ghost wide-only" routerLink="/account" title="Recovery code and alerts">Account</a>
+          <a class="ghost wide-only" href="/admin.html" title="Team sign-in">Team</a>
         </div>
       </header>
       @if (!net.online()) {

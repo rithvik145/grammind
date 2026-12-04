@@ -142,3 +142,24 @@ main > :not(router-outlet){display:block;animation:pageIn .35s cubic-bezier(.2,.
   .top nav a{border-radius:10px}
   .tools{margin-left:auto}
 }
+.menu-extra{display:none}
+
+/* phones: one header row (logo, bell, menu); Account, Team and Low data move into the menu */
+@media (max-width:600px){
+  .top{flex-wrap:wrap;gap:6px 8px;padding:6px 12px}
+  .brand{font-size:17px}
+  .brand svg{width:40px}
+  .burger{order:3;padding:6px 10px}
+  .tools{order:2;gap:6px}
+  .top nav{order:4}
+  .wide-only{display:none !important}
+  .menu-extra{display:flex;flex-direction:column;gap:2px;border-top:1.5px solid var(--line);margin-top:6px;padding-top:6px}
+  .menu-extra .switch{padding:6px 10px}
+  /* forms: one field per line, full-width buttons */
+  .row > label.f,.row > fieldset,.row > .go{flex:1 1 100%;min-width:0}
+  label.f input,label.f select{width:100%;box-sizing:border-box}
+}
+
+/* never let a wide chart or table push the page sideways */
+.split > *{min-width:0}
+.legend{flex-wrap:wrap}
