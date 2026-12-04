@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAMMIND Team</title>
+<style>
+:root{
+  --bg:#EEF2F4;--surface:#FFFFFF;--surface-2:#F4F7F8;--ink:#1D2257;--muted:#5B6285;--line:#D8E0E4;
+  --green:#2B7F45;--green-soft:#E3F1E7;--turmeric:#F0A202;--red:#B3261E;--red-soft:#FBE9E7;
+  --head:#1D2257;--head-2:#262C66;--head-ink:#FFFFFF;--head-muted:#B9BEE0;
+  --shadow:0 1px 2px rgba(20,24,60,.06),0 2px 8px rgba(20,24,60,.05);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1433;--surface:#181E46;--surface-2:#1E2552;--ink:#E9ECF8;--muted:#9EA4CC;--line:#2B3368;
+  --green:#5BC77E;--green-soft:#173A2A;--turmeric:#F5B638;--red:#FF9C92;--red-soft:#3A1E2A;
+  --head:#0A0E27;--head-2:#12173A;--head-ink:#E9ECF8;--head-muted:#9298C2;--shadow:none;color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+h1,h2,h3{line-height:1.25}
+.serif{font-family:Georgia,'Times New Roman',serif}
+input,select,textarea,button{font:inherit;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px}
+input:focus,select:focus,textarea:focus{border-color:var(--green);outline:none}
+button{cursor:pointer;font-weight:700}
+button:hover{border-color:var(--muted)}
+button.go{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){button.go{color:#0F1433}}
+button.no{color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+
+/* ---------- header ---------- */
+.site-head{position:sticky;top:0;z-index:20;background:var(--head);color:var(--head-ink);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.head-row{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--head-ink)}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--turmeric);color:#1D2257;display:grid;place-items:center;font:800 18px Georgia,serif}
+.brand b{font:800 19px Georgia,serif;letter-spacing:.3px}
+.brand small{display:block;font-size:11.5px;color:var(--head-muted);font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-top:-2px}
+.head-row .grow{flex:1}
+.site-link{color:var(--head-muted);font-size:13.5px;font-weight:600;text-decoration:none}
+.site-link:hover{color:var(--head-ink)}
+.user{position:relative}
+.user>button{display:flex;align-items:center;gap:9px;background:transparent;border-color:rgba(255,255,255,.22);color:var(--head-ink);padding:5px 10px 5px 5px}
+.user .av{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;text-transform:uppercase}
+.user .who{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.user .who b{font-size:13.5px}
+.user .who small{font-size:11px;color:var(--head-muted);font-weight:600}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;display:none}
+.menu.open{display:block}
+.menu a,.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+.menu a:hover,.menu button:hover{background:var(--surface-2)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.nav-wrap{background:var(--head-2);border-top:1px solid rgba(255,255,255,.08)}
+.nav{max-width:1180px;margin:0 auto;padding:0 10px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:11px 12px 9px;color:var(--head-muted);text-decoration:none;font-weight:700;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--head-ink)}
+.nav a.on{color:var(--head-ink);border-bottom-color:var(--turmeric)}
+.nav .n{background:var(--turmeric);color:#1D2257;border-radius:99px;font-size:11.5px;padding:0 7px;line-height:18px;min-width:18px;text-align:center}
+.nav .n.zero{background:rgba(255,255,255,.14);color:var(--head-muted)}
+
+/* ---------- page ---------- */
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:26px 16px 50px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.page-head h1{font:800 27px Georgia,serif;margin:0}
+.page-head p{margin:4px 0 0;color:var(--muted);max-width:720px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}
+.crumb a{color:var(--green);font-weight:700;text-decoration:none;cursor:pointer}
+#status{margin:0 0 16px;padding:10px 14px;border-radius:10px;font-weight:700}
+#status:empty{display:none}
+#status.ok{background:var(--green-soft);color:var(--green)}
+#status.err{background:var(--red-soft);color:var(--red)}
+.err{color:var(--red);font-weight:700}
+.ok{color:var(--green);font-weight:700}
+.sub{color:var(--muted)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar .search{flex:1;min-width:200px;max-width:380px}
+.card,.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.q{padding:16px 18px;margin-bottom:12px}
+.q.bad{border-color:var(--red)}
+.card{padding:18px}
+.meta{font-size:13px;color:var(--muted);margin-bottom:6px}
+.qt{font-weight:700;font-size:17px;margin:0 0 6px}
+.ctx{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.ans{border-left:4px solid var(--green);padding:4px 10px;margin:6px 0 0}
+textarea{width:100%;min-height:74px;resize:vertical;margin:6px 0 8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;margin-left:6px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.pill.PENDING,.pill.NEW{background:color-mix(in srgb,var(--turmeric) 30%,transparent)}
+.pill.APPROVED,.pill.ANSWERED,.pill.MATCHED,.pill.ANALYSIS{background:color-mix(in srgb,var(--green) 22%,transparent)}
+.pill.REJECTED,.pill.ERROR{background:color-mix(in srgb,var(--red) 22%,transparent)}
+.empty{padding:28px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid2 label,.form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.form .actions{display:flex;gap:8px;margin-top:14px}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+thead th{background:var(--surface-2);font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.kv{width:auto;margin:6px 0 0}
+.kv th{background:none;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+.kv td{overflow-wrap:anywhere}
+table.act tr.bad td{background:color-mix(in srgb,var(--red) 8%,transparent)}
+table.act tr.bad td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+table.act tbody tr:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+table.act .n{text-align:right}
+table.act .nw{white-space:nowrap}
+table.act summary{cursor:pointer;font-weight:700;color:var(--green)}
+table.act td button{padding:5px 12px}
+table.act td:last-child{min-width:300px}
+table.act .kv{width:100%}
+table.act .kv th{width:48%;padding:4px 8px;font-size:13px}
+table.act .kv td{padding:4px 8px;font-size:13px}
+table.act .kv th.grp{color:var(--ink);font-weight:800;padding-top:10px;border-bottom:2px solid var(--line)}
+
+/* ---------- overview ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);text-decoration:none;display:block;border-top:4px solid var(--line)}
+a.stat:hover{border-color:var(--muted)}
+.stat .k{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.stat .v{font:800 30px Georgia,serif;margin-top:4px}
+.stat .f{font-size:12.5px;color:var(--muted)}
+.stat.todo{border-top-color:var(--turmeric)}
+.stat.good{border-top-color:var(--green)}
+.stat.warn{border-top-color:var(--red)}
+.section-title{font:800 18px Georgia,serif;margin:6px 0 10px}
+
+/* ---------- footer ---------- */
+.site-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.site-foot div{max-width:1180px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- sign-in ---------- */
+.signin{flex:1;display:grid;place-items:center;padding:30px 16px}
+.signin .box{width:100%;max-width:410px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 40px rgba(20,24,60,.12);overflow:hidden}
+.signin .top{background:var(--head);color:var(--head-ink);padding:22px 24px}
+.signin .top .brand b{font-size:21px}
+.signin form{padding:22px 24px 8px;display:flex;flex-direction:column;gap:12px}
+.signin label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
+.signin input{padding:11px 13px}
+.signin button{padding:11px;margin-top:4px}
+.signin .note{padding:6px 24px 22px;font-size:13px;color:var(--muted)}
+@media (max-width:640px){.user .who,.site-link{display:none}.page-head h1{font-size:23px}}
+</style>
+</head>
+<body>
+
+<!-- ===== sign-in ===== -->
+<section id="login" class="signin" hidden>
+  <div class="box">
+    <div class="top"><div class="brand"><span class="mark">G</span><span><b>GRAMMIND</b><small>Team console</small></span></div></div>
+    <form id="loginForm">
+      <div><h1 class="serif" style="margin:0;font-size:22px">Sign in</h1><div class="sub" style="font-size:14px">Review listings and schemes, track investors and answer questions.</div></div>
+      <label for="user">Username<input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label for="pass">Password<input id="pass" type="password" autocomplete="current-password" required></label>
+      <span id="loginMsg" class="err" role="alert"></span>
+      <button class="go" type="submit">Sign in</button>
+    </form>
+    <p class="note">No account? Ask a full-access team member to add you. <a href="/">Back to the GRAMMIND website</a></p>
+  </div>
+</section>
+
+<!-- ===== console ===== -->
+<div id="app" hidden style="display:contents">
+  <header class="site-head">
+    <div class="head-row">
+      <a class="brand" href="#overview"><span class="mark">G</span><span><b>GRAMMIND</b><small>Team console</small></span></a>
+      <span class="grow"></span>
+      <a class="site-link" href="/" target="_blank" rel="noopener">View website ↗</a>
+      <div class="user">
+        <button type="button" id="userBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="av">?</span><span class="who"><b id="who"></b><small id="role"></small></span><span aria-hidden="true">▾</span></button>
+        <div class="menu" id="userMenu">
+          <a href="#account">My account</a>
+          <a href="/" target="_blank" rel="noopener">View website ↗</a>
+          <hr>
+          <button type="button" id="logout" class="no">Sign out</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-wrap">
+      <nav class="nav" id="nav" aria-label="Console sections">
+        <a href="#overview" data-tab="overview">Overview</a>
+        <a href="#listings" data-tab="listings">Listings <span class="n" id="nL">0</span></a>
+        <a href="#schemes" data-tab="schemes">Schemes <span class="n" id="nS">0</span></a>
+        <a href="#interests" data-tab="interests">Interests <span class="n" id="nI">0</span></a>
+        <a href="#inbox" data-tab="inbox">Inbox <span class="n" id="nC">0</span></a>
+        <a href="#watch" data-tab="watch">Source changes <span class="n" id="nW">0</span></a>
+        <a href="#activity" data-tab="activity">Visitors</a>
+        <a href="#audit" data-tab="audit">Audit log</a>
+        <a href="#exports" data-tab="exports">Downloads</a>
+        <a href="#records" data-tab="records">Records</a>
+        <a href="#team" data-tab="team">Team</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div id="status" role="status"></div>
+    <div id="out"></div>
+  </main>
+  <footer class="site-foot"><div><span>GRAMMIND team console</span><span id="footNote"></span></div></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const when=t=>t?new Date(Number(t)).toLocaleString("en-IN"):"";
+const money=v=>v==null?"-":"Rs "+Number(v).toLocaleString("en-IN");
+let token=null, role=null, tab="overview", me={};
+try{ token=sessionStorage.getItem("gm_admin_token"); role=sessionStorage.getItem("gm_admin_role"); }catch(_){}
+
+const FULL_TABS=["overview","listings","addlisting","schemes","addscheme","interests","inbox","watch","activity","audit","exports","records","team","account"];
+const LIMITED_TABS=["overview","listings","schemes","interests","watch","audit","account"];
+const allowed=()=>role==="ADMIN"?FULL_TABS:LIMITED_TABS;
+
+class AuthError extends Error{}
+async function api(method,path,body){
+  const r=await fetch("/api/"+path,{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){ signOut("Your session ended. Sign in again."); throw new AuthError(); }
+  const text=await r.text(); let data=null; try{ data=text?JSON.parse(text):null; }catch(_){}
+  if(!r.ok) throw new Error((data&&data.message)||("Request failed ("+r.status+")"));
+  return data;
+}
+function flash(msg,bad){ const s=$("status"); s.textContent=msg||""; s.className=bad?"err":"ok"; if(msg) s.scrollIntoView({block:"nearest"}); }
+function head(title,desc,actions,crumb){
+  return `${crumb?`<div class="crumb">${crumb}</div>`:""}<div class="page-head"><div><h1>${title}</h1>${desc?`<p>${desc}</p>`:""}</div>${actions?`<div class="bar" style="margin:0">${actions}</div>`:""}</div>`;
+}
+const empty=t=>`<div class="empty">${t}</div>`;
+
+function signOut(msg){
+  if(token){ fetch("/api/admin/logout",{method:"POST",headers:{"Authorization":"Bearer "+token}}).catch(()=>{}); }
+  token=null; role=null; try{ sessionStorage.removeItem("gm_admin_token"); sessionStorage.removeItem("gm_admin_role"); }catch(_){}
+  $("app").hidden=true; $("login").hidden=false; $("loginMsg").textContent=msg||""; document.title="Sign in · GRAMMIND Team";
+}
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault(); $("loginMsg").textContent="";
+  try{
+    const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("user").value.trim(),password:$("pass").value})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){ $("loginMsg").textContent=d.message||"Sign-in failed"; return; }
+    token=d.token; role=d.role; $("pass").value="";
+    try{ sessionStorage.setItem("gm_admin_token",token); sessionStorage.setItem("gm_admin_role",role); }catch(_){}
+    start();
+  }catch(_){ $("loginMsg").textContent="Could not reach the backend. Is it running on port 8080?"; }
+};
+$("logout").onclick=()=>signOut("");
+$("userBtn").onclick=e=>{ e.stopPropagation(); const m=$("userMenu"); m.classList.toggle("open"); $("userBtn").setAttribute("aria-expanded",m.classList.contains("open")); };
+document.addEventListener("click",()=>{ $("userMenu").classList.remove("open"); $("userBtn").setAttribute("aria-expanded","false"); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("userMenu").classList.remove("open"); });
+
+async function start(){
+  try{ me=await api("GET","admin/me"); role=me.role; }catch(e){ if(!(e instanceof AuthError)) signOut("Could not verify your session."); return; }
+  $("login").hidden=true; $("app").hidden=false;
+  const full=role==="ADMIN";
+  $("who").textContent=me.username; $("av").textContent=(me.username||"?").charAt(0);
+  $("role").textContent=full?"Full access":"Limited access";
+  $("footNote").textContent="Signed in as "+me.username+(me.expires?" · session ends "+new Date(me.expires).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"");
+  document.querySelectorAll("#nav a").forEach(a=>a.hidden=!allowed().includes(a.dataset.tab));
+  route();
+}
+function route(){
+  const t=(location.hash||"#overview").slice(1);
+  show(allowed().includes(t)?t:"overview", false);
+}
+window.addEventListener("hashchange",()=>{ if(token&&!$("app").hidden) route(); });
+
+const TITLES={overview:"Overview",listings:"Listings",addlisting:"Add listing",schemes:"Schemes",addscheme:"Add scheme",interests:"Interests",inbox:"Inbox",
+  watch:"Source changes",activity:"Visitors",audit:"Audit log",exports:"Downloads",records:"Records",team:"Team",account:"My account"};
+async function counts(){
+  try{
+    const s=await api("GET","admin/summary");
+    const set=(id,n)=>{ const el=$(id); el.textContent=n??0; el.classList.toggle("zero",!n); };
+    set("nL",s.pendingListings); set("nS",s.pendingSchemes); set("nI",s.newInterests); set("nC",s.pendingChats); set("nW",s.sourceAlerts);
+    return s;
+  }catch(_){ return null; }
+}
+async function show(t, push=true){
+  tab=t; flash("");
+  if(push && location.hash!=="#"+t){ history.pushState(null,"","#"+t); }
+  const navTab={addlisting:"listings",addscheme:"schemes"}[t]||t;
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.tab===navTab));
+  document.title=(TITLES[t]||"Console")+" · GRAMMIND Team";
+  counts();
+  try{ await ({overview,listings,addlisting,schemes,addscheme,interests,inbox,watch,exports,records,team,activity,audit,account})[t](); }
+  catch(e){ if(!(e instanceof AuthError)) $("out").innerHTML='<p class="err">'+esc(e.message)+'</p>'; }
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{ const a=e.target.closest('a[href^="#"]'); if(!a||!token) return; e.preventDefault(); const t=a.getAttribute("href").slice(1); if(allowed().includes(t)) show(t); });
+function filterBar(options,current,id){
+  return '<label for="'+id+'" class="sr">Show</label><select id="'+id+'">'+options.map(o=>'<option value="'+o[0]+'"'+(o[0]===current?" selected":"")+'>'+o[1]+'</option>').join("")+'</select>';
+}
+const matches=(q,...fields)=>!q||fields.some(f=>String(f??"").toLowerCase().includes(q));
+
+/* ---------- overview ---------- */
+const ACTIONS={LISTING_REVIEW:"Reviewed a listing",LISTING_VERIFY:"Changed a verified badge",LISTING_ADD:"Added a listing",LISTING_EDIT:"Edited a listing",LISTING_DELETE:"Deleted a listing",
+  SCHEME_REVIEW:"Reviewed a scheme",SCHEME_ADD:"Added a scheme",SCHEME_EDIT:"Edited a scheme",SCHEME_DELETE:"Deleted a scheme",INTEREST_STATUS:"Moved an interest",
+  EXPORT:"Downloaded data",RECORD_COPY:"Saved a weekly copy",WATCH_ALERT:"Source page changed",TEAM_ADD:"Added a team member",TEAM_REMOVE:"Removed a team member",
+  ACTIVITY_ERASE:"Erased a visitor's records",PASSWORD_CHANGE:"Changed own password"};
+const actionLabel=a=>ACTIONS[a]||String(a||"").replace(/_/g," ").toLowerCase().replace(/^./,c=>c.toUpperCase());
+async function overview(){
+  const [s,log]=await Promise.all([counts(),api("GET","admin/audit?limit=8").catch(()=>[])]);
+  const full=role==="ADMIN", hour=new Date().getHours();
+  const hello=(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+", "+esc(me.username);
+  const card=(k,v,f,cls,href)=>`<${href?`a href="#${href}"`:"div"} class="stat ${cls}"><div class="k">${k}</div><div class="v">${esc(v??0)}</div><div class="f">${f}</div></${href?"a":"div"}>`;
+  const todo=(s.pendingListings||0)+(s.pendingSchemes||0)+(s.newInterests||0)+(s.sourceAlerts||0)+(full?(s.pendingChats||0):0);
+  $("out").innerHTML=head(hello,todo?`${todo} item${todo===1?"":"s"} need${todo===1?"s":""} your attention.`:"Nothing is waiting for you. Everything is up to date.")+
+  `<div class="section-title">Needs attention</div><div class="stats">`+
+    card("Listings to review",s.pendingListings,"Waiting before investors see them",s.pendingListings?"todo":"good","listings")+
+    card("Schemes to review",s.pendingSchemes,"Suggested by visitors",s.pendingSchemes?"todo":"good","schemes")+
+    card("New interests",s.newInterests,"Investor offers not yet handled",s.newInterests?"todo":"good","interests")+
+    (full?card("Questions waiting",s.pendingChats,"People asked for a person",s.pendingChats?"todo":"good","inbox"):"")+
+    card("Source changes",s.sourceAlerts,"Official scheme pages that changed",s.sourceAlerts?"todo":"good","watch")+
+  `</div><div class="section-title">On the website</div><div class="stats">`+
+    card("Live listings",s.liveListings,"Visible to investors","","listings")+
+    card("Live schemes",s.liveSchemes,"In the scheme finder","","schemes")+
+    card("Investor offers",s.totalInterests,"All time","","interests")+
+    (full?card("Visitors today",s.visitorsToday,"Used the analysis page","","activity")+
+      card("Analyses today",s.analysesToday,"Businesses analysed","","activity")+
+      card("Errors today",s.errorsToday,"Problems visitors hit",s.errorsToday?"warn":"good","activity"):"")+
+  `</div><div class="section-title">Recent team actions</div>`+
+  (log.length?`<div class="tablewrap"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th></tr></thead><tbody>`+
+    log.map(a=>`<tr><td class="nw">${esc(when(a.ts))}</td><td>${esc(a.actor)}</td><td>${esc(actionLabel(a.action))}</td><td>${esc(a.entity_id)}</td></tr>`).join("")+
+    `</tbody></table></div><p><a href="#audit" style="color:var(--green);font-weight:700">See the full audit log →</a></p>`:empty("No team actions recorded yet."));
+}
+
+/* ---------- listings moderation ---------- */
+let lStatus="PENDING", lQuery="", listingRows=[];
+async function listings(){
+  listingRows=await api("GET","admin/listings?status="+lStatus);
+  $("out").innerHTML=head("Listings","Businesses that asked for support. New and edited listings wait here until someone approves them.",
+      role==="ADMIN"?'<a href="#addlisting"><button type="button" class="go">+ Add listing</button></a>':"")+
+    `<div class="bar">${filterBar([["PENDING","Waiting for review"],["APPROVED","Approved"],["REJECTED","Rejected"],["ALL","All listings"]],lStatus,"lf")}
+     <input type="search" class="search" id="lq" placeholder="Search business, place, ID or Udyam" value="${esc(lQuery)}" aria-label="Search listings"></div><div id="lres"></div>`;
+  $("lf").onchange=e=>{ lStatus=e.target.value; listings(); };
+  $("lq").oninput=e=>{ lQuery=e.target.value; renderListings(); };
+  renderListings();
+}
+function renderListings(){
+  const q=lQuery.trim().toLowerCase();
+  const rows=listingRows.filter(l=>matches(q,l.business_type,l.state,l.district,l.village,l.id,l.udyam));
+  $("lres").innerHTML=rows.length?rows.map(l=>`<article class="q">
+    <div class="meta">${esc(l.id)} · ${esc(l.district||"")}${l.district?", ":""}${esc(l.state||"")}${l.village?" · "+esc(l.village):""}<span class="pill ${esc(l.status)}">${esc(l.status)}</span>${l.demo?'<span class="pill">sample</span>':""}${l.verified?'<span class="pill APPROVED">verified business</span>':""}</div>
+    <p class="qt">${esc(l.business_type)}</p>
+    <p class="ctx">Needs ${money(l.funding_required)} · owner puts in ${money(l.owner_contribution)} · surplus ${money(l.monthly_surplus)}/month · DSCR ${esc(l.dscr??"-")} · risk ${esc(l.risk_level||"-")} · Udyam ${esc(l.udyam||"-")}</p>
+    ${l.review_note?`<div class="ans">${esc(l.review_note)}</div>`:""}
+    ${l.verified_note?`<div class="ans">Verified: ${esc(l.verified_note)}</div>`:""}
+    <div class="bar" style="margin:10px 0 0">
+      ${l.status!=="APPROVED"?`<button class="go" data-act="approve" data-id="${esc(l.id)}">Approve</button>`:""}
+      ${l.status!=="REJECTED"?`<button class="no" data-act="reject" data-id="${esc(l.id)}">Reject</button>`:""}
+      ${!l.demo&&l.udyam&&!l.verified?`<button data-act="verify" data-id="${esc(l.id)}">Mark verified business</button> <a href="https://udyamregistration.gov.in/" target="_blank" rel="noopener noreferrer">Check the Udyam number ↗</a>`:""}
+      ${l.verified?`<button data-act="unverify" data-id="${esc(l.id)}">Remove verified badge</button>`:""}
+      ${role==="ADMIN"?`<button data-act="editlisting" data-id="${esc(l.id)}">Edit</button><button class="no" data-act="dellisting" data-id="${esc(l.id)}">Delete</button>`:""}
+    </div></article>`).join(""):empty(listingRows.length?"No listing matches your search.":"Nothing here.");
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  const act=b.dataset.act, id=b.dataset.id;
+  try{
+    if(act==="approve"||act==="reject"){
+      const kind=tab==="schemes"?"schemes":"listings";
+      let note="";
+      if(act==="reject"){ note=prompt("Reason for rejecting (shown to the submitter):")||""; if(!note.trim()) return; }
+      await api("POST",`admin/${kind}/${encodeURIComponent(id)}/review`,{decision:act==="approve"?"APPROVED":"REJECTED",note});
+      await show(tab,false); flash((kind==="schemes"?"Scheme ":"Listing ")+(act==="approve"?"approved.":"rejected."));
+    }else if(act==="verify"||act==="unverify"){
+      let note="";
+      if(act==="verify"){ note=prompt("How did you check this Udyam registration? (for example: matched name and district on the official Udyam site)")||""; if(!note.trim()) return; }
+      await api("POST",`admin/listings/${encodeURIComponent(id)}/verify`,{verified:act==="verify",note});
+      await show(tab,false); flash(act==="verify"?"Verified badge added.":"Verified badge removed.");
+    }else if(act==="resolveWatch"){
+      await api("POST",`admin/watch/${encodeURIComponent(id)}/resolve`); await show(tab,false); flash("Marked as reviewed.");
+    }else if(act==="runWatch"){
+      b.disabled=true; b.textContent="Checking…";
+      const r=await api("POST","admin/watch/run"); await show(tab,false); flash(`Checked ${r.checked} pages: ${r.changed} changed, ${r.unreachable} not answering, ${r.baseline} new baselines.`);
+    }else if(act==="editlisting"){
+      addlisting(listingRows.find(x=>x.id===id));
+    }else if(act==="dellisting"){
+      const l=listingRows.find(x=>x.id===id);
+      if(!confirm("Delete the listing \""+(l?l.business_type:id)+"\" permanently? Offers made on it are deleted too.")) return;
+      await api("DELETE","admin/listings/"+encodeURIComponent(id)); await show(tab,false); flash("Listing deleted.");
+    }else if(act==="editscheme"){
+      addscheme(schemeRows.find(x=>x.id===id));
+    }else if(act==="delscheme"){
+      if(!confirm("Delete this scheme permanently?")) return;
+      await api("DELETE","admin/schemes/"+encodeURIComponent(id)); await show(tab,false); flash("Scheme deleted.");
+    }else if(act==="send"){
+      const ta=$("a"+id), text=ta.value.trim(); if(!text){ flash("Type a reply first.",true); return; }
+      await api("POST",`chat/admin/${id}/answer`,{answer:text}); await show(tab,false); flash("Reply sent.");
+    }else if(act==="stage"){
+      const sel=$("st"+id), note=$("nt"+id).value;
+      await api("PUT",`interests/${id}/status`,{status:sel.value,note}); await show(tab,false); flash("Stage updated and the investor was notified.");
+    }else if(act==="viewvisitor"){
+      await visitor(id);
+    }else if(act==="backvisitors"){
+      await activity();
+    }else if(act==="delvisitor"){
+      if(!confirm("Erase everything recorded for this visitor?")) return;
+      await api("DELETE","admin/activity/"+encodeURIComponent(id)); await activity(); flash("Visitor records erased.");
+    }else if(act==="deluser"){
+      if(!confirm("Remove the account "+id+"? They will be signed out.")) return;
+      await api("DELETE","admin/users/"+encodeURIComponent(id)); await show(tab,false); flash("Account removed.");
+    }else if(act==="reset"){
+      if(!confirm("Delete ALL chat questions and replies? This cannot be undone.")) return;
+      const r=await api("POST","chat/admin/reset"); await show(tab,false); flash("Deleted "+r.deleted+" chat messages.");
+    }
+  }catch(err){ if(!(err instanceof AuthError)) flash(err.message,true); }
+});
+
+/* ---------- schemes ---------- */
+let sStatus="PENDING", sQuery="", schemeRows=[];
+async function schemes(){
+  schemeRows=await api("GET","admin/schemes?status="+sStatus);
+  $("out").innerHTML=head("Schemes","Government schemes shown in the scheme finder. Suggestions from visitors wait here for review.",
+      role==="ADMIN"?'<a href="#addscheme"><button type="button" class="go">+ Add scheme</button></a>':"")+
+    `<div class="bar">${filterBar([["PENDING","Waiting for review"],["APPROVED","Approved"],["REJECTED","Rejected"],["ALL","All schemes"]],sStatus,"sf")}
+     <input type="search" class="search" id="sq" placeholder="Search name, agency or summary" value="${esc(sQuery)}" aria-label="Search schemes"></div><div id="sres"></div>`;
+  $("sf").onchange=e=>{ sStatus=e.target.value; schemes(); };
+  $("sq").oninput=e=>{ sQuery=e.target.value; renderSchemes(); };
+  renderSchemes();
+}
+function renderSchemes(){
+  const q=sQuery.trim().toLowerCase();
+  const rows=schemeRows.filter(s=>matches(q,s.name,s.agency,s.summary,s.id,s.benefit));
+  $("sres").innerHTML=rows.length?rows.map(s=>`<article class="q">
+    <div class="meta">${esc(s.id)} · ${esc(s.kind)} · ${esc(s.agency||"")}<span class="pill ${esc(s.status)}">${esc(s.status)}</span></div>
+    <p class="qt">${esc(s.name)}</p>
+    <p class="ctx">${esc(s.summary||"")}</p>
+    <p class="ctx">Benefit: ${esc(s.benefit||"-")} · sectors: ${esc((s.sectors||[]).join(", "))} · states: ${esc((s.states||[]).join(", "))} · limit: ${s.maxFunding?money(s.maxFunding):"none"}${s.url?` · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">official page ↗</a>`:""}</p>
+    ${s.reviewNote?`<div class="ans">${esc(s.reviewNote)}</div>`:""}
+    <div class="bar" style="margin:10px 0 0">
+      ${s.status!=="APPROVED"?`<button class="go" data-act="approve" data-id="${esc(s.id)}">Approve</button>`:""}
+      ${s.status!=="REJECTED"?`<button class="no" data-act="reject" data-id="${esc(s.id)}">Reject</button>`:""}
+      ${role==="ADMIN"?`<button data-act="editscheme" data-id="${esc(s.id)}">Edit</button><button class="no" data-act="delscheme" data-id="${esc(s.id)}">Delete</button>`:""}
+    </div></article>`).join(""):empty(schemeRows.length?"No scheme matches your search.":"Nothing here.");
+}
+
+/* ---------- add or edit a listing (full access) ---------- */
+async function addlisting(l){
+  if(l){ tab="addlisting"; }
+  const v=k=>esc(l&&l[k]!=null?l[k]:"");
+  $("out").innerHTML=head(l?"Edit listing":"Add a listing",l?`Listing ${esc(l.id)}. The owner is told when the team changes it.`:"Published at once and visible to investors, without the review queue.","",'<a href="#listings">Listings</a> / '+(l?"Edit":"Add"))+`
+  <form id="lf2" class="card form">
+    <div class="grid2">
+      <label>Business type<input id="g_type" required maxlength="200" value="${v("business_type")}" placeholder="Dairy &amp; Milk Processing Plant"></label>
+      <label>State<input id="g_state" maxlength="60" value="${v("state")}" placeholder="Telangana"></label>
+      <label>District<input id="g_dist" maxlength="60" value="${v("district")}"></label>
+      <label>Village / town<input id="g_vill" maxlength="80" value="${v("village")}"></label>
+      <label>Funding required (Rs)<input id="g_need" type="number" min="0" step="1" required value="${v("funding_required")}"></label>
+      <label>Owner contribution (Rs)<input id="g_own" type="number" min="0" step="1" value="${v("owner_contribution")}"></label>
+      <label>Monthly surplus (Rs)<input id="g_surp" type="number" step="1" value="${v("monthly_surplus")}"></label>
+      <label>DSCR<input id="g_dscr" type="number" min="0" step="0.01" value="${v("dscr")}" placeholder="1.40"></label>
+      <label>Break-even (units/day)<input id="g_be" type="number" min="0" step="1" value="${v("break_even")}"></label>
+      <label>Risk<select id="g_risk"><option value="">Not set</option>${["Low","Moderate","High"].map(r=>`<option${l&&l.risk_level===r?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label>Udyam number<input id="g_udyam" maxlength="40" value="${v("udyam")}" placeholder="UDYAM-TS-09-0014821"></label>
+    </div>
+    <div class="actions"><button class="go" type="submit">${l?"Save changes":"Publish listing"}</button><a href="#listings"><button type="button">Cancel</button></a></div>
+  </form>`;
+  const num=id=>{const x=$(id).value; return x===""?null:Number(x);};
+  $("lf2").onsubmit=async e=>{ e.preventDefault();
+    const body={businessType:$("g_type").value,state:$("g_state").value,district:$("g_dist").value,village:$("g_vill").value,
+      fundingRequired:num("g_need"),ownerContribution:num("g_own"),monthlySurplus:num("g_surp"),dscr:num("g_dscr"),
+      breakEven:num("g_be"),riskLevel:$("g_risk").value||null,udyam:$("g_udyam").value};
+    try{
+      if(l){ await api("PUT","admin/listings/"+encodeURIComponent(l.id),body); await show("listings"); flash("Listing updated."); }
+      else{ const r=await api("POST","admin/listings",body); $("lf2").reset(); flash("Listing "+r.id+" published. It is now visible to investors."); }
+    }catch(err){ if(!(err instanceof AuthError)) flash(err.message,true); } };
+}
+
+async function addscheme(s){
+  if(s){ tab="addscheme"; }
+  const v=k=>esc(s&&s[k]!=null?s[k]:""), lv=k=>esc(s&&s[k]?s[k].filter(x=>x!=="ALL"&&x!=="any").join(", "):"");
+  $("out").innerHTML=head(s?"Edit scheme":"Add a scheme",s?`Scheme ${esc(s.id)}. Its approval status stays as it is.`:"Published at once in the scheme finder.","",'<a href="#schemes">Schemes</a> / '+(s?"Edit":"Add"))+`
+  <form id="sf2" class="card form">
+    <div class="grid2">
+      <label>Name<input id="f_name" required minlength="3" maxlength="160" value="${v("name")}"></label>
+      <label>Agency<input id="f_agency" maxlength="160" value="${v("agency")}"></label>
+      <label>Type<select id="f_kind">${[["SUBSIDY","Subsidy"],["CREDIT","Bank credit"],["GUARANTEE","Guarantee"],["SUBVENTION","Interest subvention"]].map(k=>`<option value="${k[0]}"${s&&s.kind===k[0]?" selected":""}>${k[1]}</option>`).join("")}</select></label>
+      <label>Benefit (short)<input id="f_benefit" maxlength="200" value="${v("benefit")}"></label>
+      <label>Sectors (comma separated)<input id="f_sectors" placeholder="dairy, poultry, food" value="${lv("sectors")}"></label>
+      <label>States (comma separated, blank = all)<input id="f_states" placeholder="Tamil Nadu" value="${lv("states")}"></label>
+      <label>Categories (blank = all)<input id="f_cats" placeholder="SC, ST, Women" value="${lv("categories")}"></label>
+      <label>Official link<input id="f_url" type="url" placeholder="https://" value="${v("url")}"></label>
+      <label>Minimum funding (Rs)<input id="f_minf" type="number" min="0" value="${v("minFunding")}"></label>
+      <label>Maximum funding (Rs)<input id="f_maxf" type="number" min="0" value="${v("maxFunding")}"></label>
+      <label>Maximum turnover (Rs)<input id="f_maxt" type="number" min="0" value="${v("maxTurnover")}"></label>
+    </div>
+    <label style="margin-top:12px">Summary<textarea id="f_summary" required minlength="10" maxlength="600">${v("summary")}</textarea></label>
+    <label>Who can apply<textarea id="f_elig" maxlength="800">${v("eligibility")}</textarea></label>
+    <div class="actions"><button class="go" type="submit">${s?"Save changes":"Publish scheme"}</button><a href="#schemes"><button type="button">Cancel</button></a></div>
+  </form>`;
+  const list=v=>v.split(",").map(x=>x.trim()).filter(Boolean), numv=id=>{const v=$(id).value; return v===""?null:Number(v);};
+  $("sf2").onsubmit=async e=>{ e.preventDefault();
+    const body={name:$("f_name").value,agency:$("f_agency").value,kind:$("f_kind").value,benefit:$("f_benefit").value,
+      sectors:list($("f_sectors").value),states:list($("f_states").value),categories:list($("f_cats").value),url:$("f_url").value||null,
+      minFunding:numv("f_minf"),maxFunding:numv("f_maxf"),maxTurnover:numv("f_maxt"),summary:$("f_summary").value,eligibility:$("f_elig").value,minTurnover:s?s.minTurnover:null};
+    try{
+      if(s){ await api("PUT","admin/schemes/"+encodeURIComponent(s.id),body); await show("schemes"); flash("Scheme updated."); }
+      else{ await api("POST","admin/schemes",body); flash("Scheme published."); $("sf2").reset(); }
+    }catch(err){ if(!(err instanceof AuthError)) flash(err.message,true); } };
+}
+
+/* ---------- interests ---------- */
+const STAGES=[["NEW","New"],["UNDER_REVIEW","Under Review"],["MATCHED","Matched"],["CLOSED","Closed"]];
+let iStatus="ALL";
+async function interests(){
+  const rows=await api("GET","admin/interests?status="+iStatus);
+  $("out").innerHTML=head("Interests","Offers investors made on listings. Moving an offer to a new stage notifies the investor.")+
+  `<div class="bar">${filterBar([["ALL","All stages"],...STAGES],iStatus,"if")}</div>`+
+  (rows.length?`<div class="tablewrap"><table><thead><tr><th>#</th><th>When</th><th>Business</th><th>Investor</th><th>Amount</th><th>Stage</th><th>Note</th><th></th></tr></thead><tbody>`+
+  rows.map(i=>`<tr><td>${i.id}</td><td>${when(i.ts)}</td><td>${esc(i.business)}<br><small class="sub">${esc(i.district||"")}, ${esc(i.state||"")}</small></td><td>${esc(i.supporter)}<br><small class="sub">${esc(i.preference)}</small></td><td>${money(i.amount)}</td>
+   <td><select id="st${i.id}">${STAGES.map(s=>`<option value="${s[0]}"${s[0]===i.status?" selected":""}>${s[1]}</option>`).join("")}</select></td>
+   <td><input id="nt${i.id}" value="${esc(i.note||"")}" maxlength="300" aria-label="Note"></td><td><button class="go" data-act="stage" data-id="${i.id}">Save</button></td></tr>`).join("")+`</tbody></table></div>`:empty("No interests yet."));
+  $("if").onchange=e=>{ iStatus=e.target.value; interests(); };
+}
+
+/* ---------- chat inbox ---------- */
+let cStatus="PENDING";
+async function inbox(){
+  const rows=await api("GET","chat/admin?status="+cStatus);
+  $("out").innerHTML=head("Inbox","Questions Gigi passed on to a person. Your reply appears in that person's chat within about 20 seconds.",
+      '<button class="no" data-act="reset">Reset all chats</button>')+
+  `<div class="bar">${filterBar([["PENDING","Waiting for reply"],["ANSWERED","Answered"],["ALL","All"]],cStatus,"cf")}</div>`+
+  (rows.length?rows.map(q=>`<article class="q">
+      <div class="meta">#${q.id} · ${esc(q.name||"Visitor")} · ${when(q.asked_at)}<span class="pill ${esc(q.status)}">${q.status==="PENDING"?"Waiting":"Answered"}</span></div>
+      <p class="qt">${esc(q.question)}</p>
+      ${q.context?`<p class="ctx">${esc(q.context)}</p>`:""}
+      ${q.answer?`<div class="ans">${esc(q.answer)}<div class="meta">${when(q.answered_at)}</div></div>`:""}
+      <label class="sr" for="a${q.id}">Reply</label>
+      <textarea id="a${q.id}" placeholder="${q.answer?"Send a new reply":"Type your reply"}"></textarea>
+      <button type="button" class="go" data-act="send" data-id="${q.id}">Send reply</button>
+    </article>`).join(""):empty("Nothing here. Every question has a reply."));
+  $("cf").onchange=e=>{ cStatus=e.target.value; inbox(); };
+}
+
+/* ---------- scheme source changes (weekly check of each official page) ---------- */
+async function watch(){
+  const d=await api("GET","admin/watch");
+  const at=t=>t?new Date(Number(t)).toLocaleString("en-IN"):"never";
+  $("out").innerHTML=head("Source changes","Every week GRAMMIND reads the official page behind each approved scheme. A change does not edit the scheme: it appears here so you can check whether the details need updating.",
+      '<button class="go" data-act="runWatch">Check all pages now</button>')+
+  (d.alerts.length?d.alerts.map(a=>`<article class="q">
+    <div class="meta">${esc(at(a.created))} · ${esc(a.scheme_id)}</div>
+    <p class="qt">${esc(a.scheme_name)}</p>
+    <p class="ctx">${esc(a.reason)}</p>
+    <p class="ctx"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Open the official page ↗</a></p>
+    <div class="bar" style="margin:8px 0 0"><button class="go" data-act="resolveWatch" data-id="${esc(a.id)}">I have checked it</button></div>
+  </article>`).join(""):empty("No changes waiting for review."))+
+  '<div class="section-title" style="margin-top:22px">Pages watched</div><div class="tablewrap"><table><thead><tr><th>Scheme</th><th>Status</th><th>Last checked</th><th>Last change</th></tr></thead><tbody>'+
+  d.pages.map(p=>`<tr><td>${esc(p.scheme_id)}</td><td>${p.status>0&&p.status<400?"OK":esc(p.status||"no connection")}</td><td>${esc(at(p.checked))}</td><td>${esc(at(p.changed))}</td></tr>`).join("")+
+  '</tbody></table></div>';
+}
+
+/* ---------- downloads ---------- */
+async function exports(){
+  const items=[["listings","Listings (all statuses)"],["interests","All investor interests"],["census","Census comparison"]];
+  if(role==="ADMIN") items.push(["users","Users (personal data)"],["chats","All chats"]);
+  $("out").innerHTML=head("Downloads","Spreadsheets and PDFs of GRAMMIND data. Every download is written to the audit log.")+
+   '<div class="tablewrap"><table><thead><tr><th>Data</th><th>Download as</th></tr></thead><tbody>'+
+   items.map(([k,l])=>`<tr><td><b>${l}</b></td><td><div class="bar" style="margin:0">`+["csv","xlsx","pdf"].map(f=>`<button data-dl="${k}.${f}">${f.toUpperCase()}</button>`).join("")+`</div></td></tr>`).join("")+
+   '</tbody></table></div><p class="sub">Public users can export filtered listings and census tables from the Reports page of the website. Files with personal data must not be shared.</p>';
+}
+
+/* ---------- weekly records ---------- */
+async function records(){
+  const d=await api("GET","admin/records");
+  $("out").innerHTML=head("Records","A copy of all listings and investor offers is saved every week and kept. Next one: "+(d.nextDue>Date.now()?esc(when(d.nextDue)):"within the hour")+".",
+    '<button type="button" class="go" id="copyNow">Save a copy now</button>')+
+  (d.copies.length?d.copies.map(c=>`<article class="q"><div class="meta">${esc(when(c.taken_at))} · ${c.source==="WEEKLY"?"weekly":"saved by hand"}</div>
+    <p class="qt">${esc(c.listing_count)} listings, ${esc(c.interest_count)} offers</p>`+
+    [["listings","Listings"],["interests","Offers"]].map(([k,l])=>`<div class="bar" style="margin:6px 0 0"><b style="min-width:90px">${l}</b>`+["csv","xlsx","pdf"].map(f=>`<button data-rec="${esc(c.id)}/${k}.${f}">${f.toUpperCase()}</button>`).join("")+'</div>').join("")+
+  '</article>').join(""):empty("No copies yet."));
+  $("copyNow").onclick=async e=>{ e.target.disabled=true; try{ await api("POST","admin/records"); await records(); flash("Copy saved."); }catch(x){ e.target.disabled=false; flash(x.message,true); } };
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-dl],[data-rec],[data-file]"); if(!b) return;
+  const path=b.dataset.file||(b.dataset.dl?"/api/export/"+b.dataset.dl:"/api/admin/records/"+b.dataset.rec);
+  const name=b.dataset.name||(b.dataset.dl?"grammind-"+b.dataset.dl:"grammind-record-"+String(b.dataset.rec).replace("/","-"));
+  try{
+    const r=await fetch(path,{headers:{"Authorization":"Bearer "+token}});
+    if(r.status===401){ signOut("Your session ended. Sign in again."); return; }
+    if(!r.ok){ flash("Download failed ("+r.status+")",true); return; }
+    const blob=await r.blob(), a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    flash("Downloaded "+name+".");
+  }catch(_){ flash("Could not download. Is the backend running?",true); }
+});
+
+/* ---------- audit log ---------- */
+let aEntity="", aQuery="", auditRows=[];
+async function audit(){
+  auditRows=await api("GET","admin/audit?limit=1000"+(aEntity?"&entity="+encodeURIComponent(aEntity):""));
+  $("out").innerHTML=head("Audit log","Every approval, edit, deletion, interest move, download and team change, with who did it and when.",
+      `<button type="button" data-file="/api/admin/audit/export.csv${aEntity?"?entity="+encodeURIComponent(aEntity):""}" data-name="grammind-audit.csv">Download CSV</button>`)+
+    `<div class="bar">${filterBar([["","Everything"],["listing","Listings"],["scheme","Schemes"],["interest","Interests"],["export","Downloads"],["records","Records"],["team","Team accounts"],["activity","Visitor records"]],aEntity,"af")}
+     <input type="search" class="search" id="aq" placeholder="Search who, action or item" value="${esc(aQuery)}" aria-label="Search the audit log"></div><div id="ares"></div>`;
+  $("af").onchange=e=>{ aEntity=e.target.value; audit(); };
+  $("aq").oninput=e=>{ aQuery=e.target.value; renderAudit(); };
+  renderAudit();
+}
+function renderAudit(){
+  const q=aQuery.trim().toLowerCase();
+  const rows=auditRows.filter(a=>matches(q,a.actor,a.action,actionLabel(a.action),a.entity_id,a.detail));
+  $("ares").innerHTML=rows.length?`<div class="tablewrap"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th><th>Details</th></tr></thead><tbody>`+
+    rows.map(a=>`<tr><td class="nw">${esc(when(a.ts))}</td><td>${esc(a.actor)}</td><td>${esc(actionLabel(a.action))}</td><td>${esc(a.entity)} ${esc(a.entity_id)}</td><td>${esc(a.detail)}</td></tr>`).join("")+
+    `</tbody></table></div><p class="sub">${rows.length} entr${rows.length===1?"y":"ies"} shown.</p>`:empty(auditRows.length?"No entry matches your search.":"Nothing recorded yet.");
+}
+
+/* ---------- visitor activity (full access) ---------- */
+let onlyErrors=false, visitorRows=[];
+async function activity(){
+  tab="activity";
+  visitorRows=await api("GET","admin/activity");
+  const rows=onlyErrors?visitorRows.filter(v=>v.errors>0):visitorRows;
+  $("out").innerHTML=head("Visitors","What people entered and tried on the business analysis page, errors they hit, and where they used it from. Kept for 90 days.",
+      '<button type="button" data-act="backvisitors">Refresh</button>')+
+  `<div class="bar">${filterBar([["all","All visitors"],["errors","Only visitors who hit an error"]],onlyErrors?"errors":"all","vf")}</div>`+
+  (rows.length?`<div class="tablewrap"><table class="act"><thead><tr><th>Last seen</th><th>Name</th><th>Business</th><th>Place they chose</th><th>Using it from (IP)</th><th class="n">Analyses</th><th class="n">Records</th><th class="n">Errors</th><th></th></tr></thead><tbody>`+
+  rows.map(v=>`<tr${v.errors>0?' class="bad"':""}>
+    <td class="nw">${esc(when(v.last))}</td>
+    <td>${v.name?esc(v.name):'<span class="sub">Not entered</span>'}<br><small class="sub">visitor ${esc(v.visitor.slice(0,6))}</small></td>
+    <td>${esc(v.business||"-")}</td>
+    <td>${esc(v.place||"-")}</td>
+    <td>${fromCell(v.location,v.ip)}${v.ips>1?`<br><small class="sub">${esc(v.ips)} different IPs</small>`:""}</td>
+    <td class="n">${esc(v.analyses)}</td>
+    <td class="n">${esc(v.events)}</td>
+    <td class="n">${v.errors>0?`<span class="pill ERROR">${esc(v.errors)}</span>`:"0"}</td>
+    <td><button type="button" class="go" data-act="viewvisitor" data-id="${esc(v.visitor)}">View</button></td>
+  </tr>`).join("")+`</tbody></table></div>`:empty("Nothing recorded yet."));
+  $("vf").onchange=e=>{ onlyErrors=e.target.value==="errors"; activity(); };
+}
+const NICE={entries:"What they entered",changedByVisitor:"Fields they changed themselves",result:"Result",dscr:"DSCR",emi:"EMI (Rs/month)",
+  monthlyRevenue:"Monthly revenue (Rs)",monthlySurplus:"Monthly surplus (Rs)",loanNeeded:"Loan needed (Rs)",breakEvenUnitsPerDay:"Break-even (units/day)",
+  readinessScore:"Readiness score",serverSaid:"Server replied",seconds:"Took (seconds)",request:"Request",status:"Status code",error:"Error",where:"Where"};
+const nice=k=>NICE[k]||String(k).replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,c=>c.toUpperCase());
+function detailRows(obj){
+  return Object.entries(obj).map(([k,v])=>{
+    if(v&&typeof v==="object"&&!Array.isArray(v)) return `<tr><th colspan="2" class="grp">${esc(nice(k))}</th></tr>`+detailRows(v);
+    const text=Array.isArray(v)?(v.join(", ")||"-"):String(v??"");
+    return `<tr><th>${esc(nice(k))}</th><td>${esc(text||"-")}</td></tr>`;
+  }).join("");
+}
+function detail(value){ return '<table class="kv"><tbody>'+detailRows(value)+'</tbody></table>'; }
+function fromCell(location,ip){
+  if(!ip) return '<span class="sub">-</span>';
+  return `${location?esc(location):'<span class="sub">Finding the place…</span>'}<br><small class="sub">IP ${esc(ip)}</small>`;
+}
+async function visitor(id){
+  const events=await api("GET","admin/activity/"+encodeURIComponent(id));
+  const v=visitorRows.find(x=>x.visitor===id)||{};
+  $("out").innerHTML=head(esc(v.name||"Name not entered"),`Visitor ${esc(id.slice(0,6))} · newest first. Click "Show" for the details of a line. The place for an IP address is approximate (often 10 to 50 km off) and shows the internet provider in brackets.`,
+      `<button type="button" class="no" data-act="delvisitor" data-id="${esc(id)}">Erase this visitor</button>`,'<a data-act="backvisitors">Visitors</a> / Timeline')+
+  `<div class="tablewrap"><table class="act"><thead><tr><th>Time</th><th>Type</th><th>What happened</th><th>From (IP)</th><th>Details</th></tr></thead><tbody>`+
+  events.map(e=>{ let d={}; try{ d=JSON.parse(e.data); }catch(_){}
+    const at=d.happenedAt||when(e.ts); delete d.happenedAt;
+    const has=Object.keys(d).length>0;
+    return `<tr${e.kind==="ERROR"?' class="bad"':""}>
+    <td class="nw">${esc(at)}</td>
+    <td><span class="pill ${esc(e.kind)}" style="margin:0">${e.kind==="ERROR"?"Error":e.kind==="ANALYSIS"?"Analysis":"Action"}</span></td>
+    <td>${esc(e.title)}</td>
+    <td>${fromCell(e.location,e.ip)}</td>
+    <td>${has?`<details${e.kind==="ACTION"?"":" open"}><summary>Show</summary>${detail(d)}</details>`:'<span class="sub">-</span>'}</td>
+  </tr>`; }).join("")+`</tbody></table></div>`;
+}
+
+/* ---------- team accounts (full access) ---------- */
+async function team(){
+  const rows=await api("GET","admin/users");
+  $("out").innerHTML=head("Team","People who can sign in to this console. Give each person their own account so the audit log shows who did what.")+
+  `<div class="section-title">Add a team member</div>
+  <form id="uf" class="card form" style="margin-bottom:22px">
+    <div class="grid2">
+      <label>Username<input id="u_name" required pattern="[A-Za-z0-9._\\-]{3,30}" title="3 to 30 letters, numbers, dots, dashes or underscores" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>Password (at least 8 characters)<input id="u_pass" type="password" required minlength="8" maxlength="100" autocomplete="new-password"></label>
+      <label>Access<select id="u_role"><option value="MODERATOR">Limited access</option><option value="ADMIN">Full access</option></select></label>
+    </div>
+    <div class="actions"><button class="go" type="submit">Add member</button></div>
+  </form>
+  <div class="section-title">Accounts</div><div class="tablewrap"><table><thead><tr><th>Username</th><th>Access</th><th>Added</th><th></th></tr></thead><tbody>`+
+  rows.map(u=>`<tr><td><b>${esc(u.username)}</b>${u.username===me.username?' <span class="pill">you</span>':""}</td><td>${u.role==="ADMIN"?"Full":"Limited"}</td><td>${u.builtIn?"Built in (set in .env)":esc(when(u.created))}</td><td>${u.builtIn||u.username===me.username?"":`<button class="no" data-act="deluser" data-id="${esc(u.username)}">Remove</button>`}</td></tr>`).join("")+`</tbody></table></div>`;
+  $("uf").onsubmit=async e=>{ e.preventDefault();
+    try{ await api("POST","admin/users",{username:$("u_name").value.trim(),password:$("u_pass").value,role:$("u_role").value});
+      await team(); flash("Member added. Give them the username and password privately.");
+    }catch(err){ if(!(err instanceof AuthError)) flash(err.message,true); } };
+}
+
+/* ---------- my account ---------- */
+async function account(){
+  const full=role==="ADMIN";
+  $("out").innerHTML=head("My account","Your sign-in details.")+
+  `<div class="card" style="margin-bottom:22px"><table class="kv" style="width:100%"><tbody>
+    <tr><th>Username</th><td><b>${esc(me.username)}</b></td></tr>
+    <tr><th>Access</th><td>${full?"Full access: everything, including personal data, downloads and team accounts":"Limited access: listings, schemes, interests, source changes and the audit log"}</td></tr>
+    <tr><th>Account type</th><td>${me.builtIn?"Built-in account (set in the .env file)":"Personal account"}</td></tr>
+    <tr><th>This session ends</th><td>${me.expires?esc(when(me.expires)):"-"}</td></tr>
+  </tbody></table></div>
+  <div class="section-title">Change password</div>`+
+  (me.builtIn?empty("This is a built-in account. Its password is set in the project's .env file, not here."):
+  `<form id="pf" class="card form" style="max-width:520px">
+    <label>Current password<input id="p_cur" type="password" required autocomplete="current-password"></label>
+    <label style="margin-top:10px">New password (at least 8 characters)<input id="p_new" type="password" required minlength="8" maxlength="100" autocomplete="new-password"></label>
+    <label style="margin-top:10px">New password again<input id="p_new2" type="password" required minlength="8" maxlength="100" autocomplete="new-password"></label>
+    <div class="actions"><button class="go" type="submit">Change password</button></div>
+  </form>`);
+  if($("pf")) $("pf").onsubmit=async e=>{ e.preventDefault();
+    if($("p_new").value!==$("p_new2").value){ flash("The two new passwords are different.",true); return; }
+    try{ await api("POST","admin/password",{current:$("p_cur").value,next:$("p_new").value}); $("pf").reset(); flash("Password changed. Your other sign-ins were signed out."); }
+    catch(err){ if(!(err instanceof AuthError)) flash(err.message,true); } };
+}
+
+if(token) start(); else { $("login").hidden=false; document.title="Sign in · GRAMMIND Team"; }
+</script>
+</body>
+</html>

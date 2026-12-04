@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: grammind-db
+    environment:
+      POSTGRES_DB: grammind
+      POSTGRES_USER: postgres
+      # Set DB_PASSWORD in a local .env file (see .env.example). Never commit the real value.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your .env file}
+    ports:
+      - "5432:5432"
+    volumes:
+      - grammind-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d grammind"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  grammind-data:
