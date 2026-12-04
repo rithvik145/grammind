@@ -9,7 +9,7 @@ interface Opt { v: string; l: string; }
  * How a filter is shown. Everything is picked from a list except the free-text search:
  * state and district lists come from the Census data, "places" is a tick list of the chosen state's districts.
  */
-interface Field { key: string; label: string; type: 'text' | 'select' | 'state' | 'district' | 'places'; options?: Opt[]; }
+interface Field { key: string; label: string; type: 'business' | 'select' | 'state' | 'district' | 'places'; options?: Opt[]; }
 
 const o = (v: string, l: string): Opt => ({ v, l });
 const ANY = o('', 'Any');
@@ -18,7 +18,7 @@ const RUPEES: Opt[] = [o('10000', 'Rs 10,000'), o('25000', 'Rs 25,000'), o('5000
 
 const FIELDS: Record<string, Field[]> = {
   listings: [
-    { key: 'q', label: 'Search (optional)', type: 'text' },
+    { key: 'q', label: 'Business', type: 'business' },
     { key: 'state', label: 'State', type: 'state' }, { key: 'district', label: 'District', type: 'district' },
     { key: 'sector', label: 'Sector', type: 'select', options: [ANY, o('agri', 'Agriculture'), o('dairy', 'Dairy'), o('poultry', 'Poultry'),
       o('food', 'Food processing'), o('manufacturing', 'Manufacturing'), o('service', 'Services'), o('trade', 'Trade / shop'),
@@ -37,11 +37,11 @@ const FIELDS: Record<string, Field[]> = {
   ],
   census: [
     { key: 'level', label: 'Compare', type: 'select', options: [o('district', 'Districts'), o('subdistrict', 'Sub-districts (blocks / taluks)')] },
-    { key: 'state', label: 'State', type: 'state' }, { key: 'district', label: 'District (for sub-districts)', type: 'district' },
+    { key: 'state', label: 'State', type: 'state' }, { key: 'district', label: 'District', type: 'district' },
     { key: 'sort', label: 'Sort by', type: 'select', options: [o('score', 'Opportunity score'), o('population', 'Population'),
       o('listings', 'Listings'), o('demand', 'Demand'), o('name', 'Name (A to Z)')] },
     { key: 'limit', label: 'Rows', type: 'select', options: [o('10', '10'), o('25', '25'), o('50', '50'), o('100', '100'), o('500', '500')] },
-    { key: 'places', label: 'Compare only these places (optional)', type: 'places' },
+    { key: 'places', label: 'Places to compare', type: 'places' },
   ],
 };
 
@@ -76,30 +76,33 @@ const TITLES: Record<string, string> = {
                     </select></label>
                 }
                 @case ('district') {
+                  <!-- census by districts: the districts are ticked below, so no separate district question -->
+                  @if (report() !== 'census' || filters['level'] === 'subdistrict') {
                   <label class="f"><span>{{ f.label }}</span>
                     <select [name]="f.key" [ngModel]="filters[f.key]" (ngModelChange)="pickDistrict($event)" [disabled]="!filters['state']">
                       <option value="">{{ filters['state'] ? 'All districts' : 'Pick a state first' }}</option>
                       @for (d of districts(); track d) { <option [value]="d">{{ d }}</option> }
                     </select></label>
+                  }
                 }
                 @case ('places') {
-                  <fieldset class="places">
-                    <legend>{{ f.label }}</legend>
-                    @if (placeList().length) {
-                      <div class="row tight" style="margin-bottom:6px">
-                        <button type="button" class="ghost small" (click)="setPlaces(placeList())">Tick all</button>
-                        <button type="button" class="ghost small" (click)="setPlaces([])">Clear</button>
-                        <span class="muted">{{ picked().length ? picked().length + ' ticked' : 'None ticked: all are compared' }}</span>
-                      </div>
-                      <div class="ticks">
-                        @for (p of placeList(); track p) {
-                          <label><input type="checkbox" [checked]="picked().includes(p)" (change)="togglePlace(p)"> {{ p }}</label>
+                  <div class="places">
+                    <label class="f"><span>{{ f.label }}</span>
+                      <select #add (change)="addPlace(add.value); add.value = ''" [disabled]="!placeList().length" aria-label="Add a place to compare">
+                        <option value="">{{ !placeList().length
+                          ? (filters['level'] === 'subdistrict' ? 'Pick a state and district first' : 'Pick a state first')
+                          : picked().length ? 'Add another place...' : 'All places (pick to narrow down)' }}</option>
+                        @for (p of placeList(); track p) { @if (!picked().includes(p)) { <option [value]="p">{{ p }}</option> } }
+                      </select></label>
+                    @if (picked().length) {
+                      <div class="chips">
+                        @for (p of picked(); track p) {
+                          <span class="chip">{{ p }}<button type="button" (click)="togglePlace(p)" [attr.aria-label]="'Remove ' + p">&times;</button></span>
                         }
+                        <button type="button" class="ghost small" (click)="setPlaces([])">Clear all</button>
                       </div>
-                    } @else {
-                      <p class="muted">{{ filters['level'] === 'subdistrict' ? 'Pick a state and a district to tick its sub-districts.' : 'Pick a state to tick its districts.' }}</p>
                     }
-                  </fieldset>
+                  </div>
                 }
                 @case ('select') {
                   <label class="f"><span>{{ f.label }}</span>
@@ -108,8 +111,11 @@ const TITLES: Record<string, string> = {
                     </select></label>
                 }
                 @default {
-                  <label class="f grow"><span>{{ f.label }}</span>
-                    <input [name]="f.key" type="search" placeholder="Business name, village or ID" [(ngModel)]="filters[f.key]"></label>
+                  <label class="f"><span>{{ f.label }}</span>
+                    <select [name]="f.key" [ngModel]="filters[f.key]" (ngModelChange)="set(f.key, $event)">
+                      <option value="">All businesses</option>
+                      @for (b of businesses(); track b) { <option [value]="b">{{ b }}</option> }
+                    </select></label>
                 }
               }
             }
@@ -151,10 +157,10 @@ const TITLES: Record<string, string> = {
     </div>
   `,
   styles: [`
-    fieldset.places{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:0;flex:1 1 100%;min-width:0}
-    fieldset.places legend{font-weight:600;font-size:14px;padding:0 4px}
-    .ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 12px;max-height:220px;overflow:auto;font-size:14px}
-    .ticks label{display:flex;gap:6px;align-items:center}
+    .places{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:8px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 12px;border-radius:99px;border:1.5px solid var(--green);font-size:14px;font-weight:600}
+    .chip button{border:0;background:transparent;padding:0 6px;font-size:18px;line-height:1;cursor:pointer;color:inherit}
     button.small{padding:3px 10px;font-size:13px}
   `],
 })
@@ -179,6 +185,8 @@ export class ReportsPage implements OnInit {
   /** districts (or sub-districts) that can be ticked for the census comparison */
   readonly placeList = signal<string[]>([]);
   readonly picked = signal<string[]>([]);
+  /** business names for the Business dropdown (approved listings) */
+  readonly businesses = signal<string[]>([]);
   filters: Record<string, string> = {};
   format = 'csv';
   presetName = '';
@@ -189,6 +197,7 @@ export class ReportsPage implements OnInit {
     await Promise.all([
       fetch('/data/states.json').then(r => r.json()).then(d => { this.today = d; }).catch(() => { /* lists stay empty */ }),
       this.api.states().then(r => { this.censusStates = r.rows.map(x => x.name).sort((a, b) => a.localeCompare(b)); }).catch(() => { /* lists stay empty */ }),
+      this.api.listings({}).then(l => { this.businesses.set([...new Set(l.map(x => x.businessType).filter(Boolean))].sort((a, b) => a.localeCompare(b))); }).catch(() => { /* list stays empty */ }),
     ]);
     this.fillStates();
   }
@@ -221,7 +230,12 @@ export class ReportsPage implements OnInit {
 
   set(key: string, v: string) {
     this.filters[key] = v;
-    if (key === 'level') { this.picked.set([]); this.filters['places'] = ''; this.loadPlaces(); }
+    if (key === 'level') {
+      this.picked.set([]); this.filters['places'] = '';
+      if (v === 'district') this.filters['district'] = '';
+      this.loadPlaces().then(() => this.refresh());
+      return;
+    }
     this.refresh();
   }
 
@@ -252,6 +266,10 @@ export class ReportsPage implements OnInit {
     } else {
       this.placeList.set(s ? this.districts() : []);
     }
+  }
+
+  addPlace(p: string) {
+    if (p && !this.picked().includes(p)) this.setPlaces([...this.picked(), p]);
   }
 
   togglePlace(p: string) {
