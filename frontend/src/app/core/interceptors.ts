@@ -19,6 +19,15 @@ export function clientId(): string {
 export const clientIdInterceptor: HttpInterceptorFn = (req, next) =>
   req.url.startsWith('/api/') ? next(req.clone({ setHeaders: { 'X-Client-Id': clientId() } })) : next(req);
 
+/**
+ * Sends "/api/..." to the backend named in config.js (GitHub Pages build); same site when empty.
+ * Runs last, so the other interceptors can keep matching on "/api/" paths.
+ */
+export const apiBaseInterceptor: HttpInterceptorFn = (req, next) => {
+  const base = (window as unknown as { GM_API_BASE?: string }).GM_API_BASE;
+  return base && req.url.startsWith('/api/') ? next(req.clone({ url: base + req.url })) : next(req);
+};
+
 // endpoints that understand ?lite=true and may be cached for offline use
 const LITE = /^\/api\/(schemes|regions|market\/listings|shortlist)(\/|\?|$)/;
 const CACHEABLE = /^\/api\/(schemes|regions|market\/listings|shortlist|census)(\/|\?|$)/;

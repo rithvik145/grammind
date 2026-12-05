@@ -10,7 +10,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/')) return;
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
     }).catch(async () => {
       const hit = await caches.match(req);
       if (hit) return hit;
-      if (req.mode === 'navigate') { const shell = await caches.match('/'); if (shell) return shell; }
+      if (req.mode === 'navigate') { const shell = await caches.match(self.registration.scope); // the site's start page, also under a sub-folder if (shell) return shell; }
       return new Response('Offline', { status: 503, statusText: 'Offline' });
     })
   );

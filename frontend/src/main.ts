@@ -6,5 +6,5 @@ bootstrapApplication(AppComponent, appConfig).catch(err => console.error(err));
 
 // Offline-friendly app shell for slow or dropped connections
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => undefined));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => undefined));
 }

@@ -85,6 +85,10 @@ The `Dockerfile` builds the Angular site into the Spring Boot jar, so the whole 
 On Render: **New → Blueprint**, pick this repository, set `ADMIN_KEY` and `MODERATOR_KEY`, and apply.
 See [docs/operations.md](docs/operations.md#deploying-to-render) for details and free-plan limits.
 
+The website is also published to **GitHub Pages** at https://rithvik145.github.io/grammind/ by
+`.github/workflows/pages.yml` on every push to `main`. Pages only hosts files, so that copy calls the API on Render
+(set by `API_BASE` in the workflow); the backend allows that origin in `grammind.cors-origin`.
+
 ## Security
 
 - No secrets in the code: they come from `.env` locally and from the host's environment in production.

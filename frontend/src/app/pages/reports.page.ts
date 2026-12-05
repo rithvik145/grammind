@@ -195,7 +195,7 @@ export class ReportsPage implements OnInit {
     this.setReport('listings');
     this.loadPresets();
     await Promise.all([
-      fetch('/data/states.json').then(r => r.json()).then(d => { this.today = d; }).catch(() => { /* lists stay empty */ }),
+      fetch('data/states.json').then(r => r.json()).then(d => { this.today = d; }).catch(() => { /* lists stay empty */ }),
       this.api.states().then(r => { this.censusStates = r.rows.map(x => x.name).sort((a, b) => a.localeCompare(b)); }).catch(() => { /* lists stay empty */ }),
       this.api.listings({}).then(l => { this.businesses.set([...new Set(l.map(x => x.businessType).filter(Boolean))].sort((a, b) => a.localeCompare(b))); }).catch(() => { /* list stays empty */ }),
     ]);

@@ -26,7 +26,7 @@ export class Classic {
 
   readonly ready = signal(false);
   readonly visible = signal(false);
-  readonly src = '/classic/index.html?embed=1';
+  readonly src = 'classic/index.html?embed=1'; // relative: the site may live in a sub-folder (GitHub Pages)
 
   constructor() {
     window.addEventListener('message', e => {
