@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, effect, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -9,6 +9,7 @@ import { Classic } from './core/classic.service';
 import { Note } from './core/models';
 import { SplashComponent } from './components/splash.component';
 import { GigiComponent } from './components/gigi.component';
+import { IconComponent } from './components/icon.component';
 
 /**
  * GRAMMIND shell: one header for every page, the opening animation, the site-wide Gigi chat,
@@ -19,7 +20,7 @@ import { GigiComponent } from './components/gigi.component';
 @Component({
   selector: 'gm-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, SplashComponent, GigiComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, SplashComponent, GigiComponent, IconComponent],
   template: `
     @if (splash()) { <gm-splash (done)="splashDone()" /> }
     <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +37,7 @@ import { GigiComponent } from './components/gigi.component';
           </svg>
           <span>GRAM<b>MIND</b></span>
         </a>
-        <button type="button" class="ghost burger" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-controls="mainNav">&#9776; Menu</button>
+        <button type="button" class="ghost burger" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-controls="mainNav"><gm-icon name="menu" /> Menu</button>
         <nav id="mainNav" aria-label="Main" [class.open]="menu()">
           @for (l of links; track l.path) {
             <a [routerLink]="l.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: l.path === '/home' }" (click)="menu.set(false)">{{ l.label }}</a>
@@ -119,9 +120,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     { path: '/shortlist', label: 'Shortlist' },
     { path: '/reports', label: 'Reports' },
   ];
-
-  /** lets the shared page effects (background animation) stop in low data mode */
-  private liteFlag = effect(() => document.documentElement.classList.toggle('gm-lite', this.net.lite()));
 
   ngOnInit() {
     this.poll();

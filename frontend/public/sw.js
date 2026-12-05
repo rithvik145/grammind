@@ -1,6 +1,6 @@
 /* GRAMMIND offline shell: network first, saved copy when the network is gone.
    Scheme lists, regions and listings are saved separately by the app itself (localStorage). */
-const CACHE = 'grammind-shell-v1';
+const CACHE = 'grammind-shell-v2'; // bump when public files move, so old copies are dropped
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {

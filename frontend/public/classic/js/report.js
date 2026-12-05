@@ -12,7 +12,7 @@ async function downloadReadiness(btn){
   if (btn) btn.disabled = true;
   try {
     const r = await fetch("/api/report/readiness", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
-    if (!r.ok) { let m = ""; try { m = (await r.json()).error || ""; } catch (_) {} throw new Error(m || "The server could not make the report"); }
+    if (!r.ok) { let m = ""; try { const d = await r.json(); m = d.message || d.error || ""; } catch (_) {} throw new Error(m || "The server could not make the report"); }
     const url = URL.createObjectURL(await r.blob()), a = document.createElement("a");
     a.href = url; a.download = "grammind-readiness-report.pdf";
     document.body.appendChild(a); a.click(); a.remove();

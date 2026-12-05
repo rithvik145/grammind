@@ -26,7 +26,7 @@ export class Classic {
 
   readonly ready = signal(false);
   readonly visible = signal(false);
-  readonly src = '/prototype/index.html?embed=1';
+  readonly src = '/classic/index.html?embed=1';
 
   constructor() {
     window.addEventListener('message', e => {

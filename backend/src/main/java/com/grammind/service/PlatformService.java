@@ -7,39 +7,50 @@ import com.grammind.repo.InterestRepository;
 import com.grammind.repo.InvestorRepository;
 import com.grammind.repo.ListingRepository;
 import com.grammind.service.Views.*;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.regex.Pattern;
 
+/** The classic page's own data: the visitor's investor profile, their one listing, and interest in listings. */
 @Service
 public class PlatformService {
-    private static final Pattern OWNER = Pattern.compile("^[A-Za-z0-9_-]{8,64}$");
-
     private final InvestorRepository investors;
     private final ListingRepository listings;
     private final InterestRepository interests;
     private final Notifier notifier;
+    private final JdbcTemplate jdbc;
 
-    public PlatformService(InvestorRepository investors, ListingRepository listings, InterestRepository interests, Notifier notifier) {
+    public PlatformService(InvestorRepository investors, ListingRepository listings, InterestRepository interests,
+                           Notifier notifier, JdbcTemplate jdbc) {
         this.notifier = notifier;
+        this.jdbc = jdbc;
         this.investors = investors;
         this.listings = listings;
         this.interests = interests;
     }
 
-    private static String owner(String clientId) {
-        if (clientId == null || !OWNER.matcher(clientId).matches())
-            throw ApiException.badRequest("Missing or invalid X-Client-Id");
-        return clientId;
-    }
+    /** Rs 1,000 crore: far above any rural listing, and inside the NUMERIC(14,2) columns. */
+    private static final BigDecimal MAX_RUPEES = new BigDecimal("10000000000");
+    /** DSCR and break-even are small ratios / month counts (NUMERIC(8,2) and NUMERIC(10,2)). */
+    private static final BigDecimal MAX_RATIO = new BigDecimal("999999");
+
+    private static String owner(String clientId) { return MarketService.owner(clientId); }
+
     private static String cut(String v, int max) {
         if (v == null) return null;
         return v.length() > max ? v.substring(0, max) : v;
     }
-    private static BigDecimal nz(BigDecimal v) { return v == null ? BigDecimal.ZERO : v; }
+
+    /** null becomes 0; out-of-range values are refused with a clear message instead of a database error. */
+    private static BigDecimal amount(BigDecimal v, String field, boolean allowNegative, BigDecimal max) {
+        if (v == null) return BigDecimal.ZERO;
+        if (!allowNegative && v.signum() < 0) throw ApiException.badRequest(field + " cannot be negative");
+        if (v.abs().compareTo(max) > 0) throw ApiException.badRequest(field + " is too large");
+        return v;
+    }
 
     @Transactional(readOnly = true)
     public Bootstrap bootstrap(String clientId) {
@@ -58,7 +69,7 @@ public class PlatformService {
         Investor inv = investors.findById(o).orElseGet(() -> new Investor(o));
         String name = r.name() == null ? "" : r.name().trim();
         inv.setName(name.isEmpty() ? "Supporter" : cut(name, 80));
-        inv.setBudget(r.budget() == null || r.budget().signum() <= 0 ? BigDecimal.valueOf(50000) : r.budget());
+        inv.setBudget(r.budget() == null || r.budget().signum() <= 0 ? BigDecimal.valueOf(50000) : amount(r.budget(), "budget", false, MAX_RUPEES));
         inv.setRisk(r.risk() == null || r.risk().isBlank() ? "Moderate" : cut(r.risk(), 20));
         inv.setUpdated(System.currentTimeMillis());
         investors.save(inv);
@@ -75,11 +86,11 @@ public class PlatformService {
         l.setState(cut(r.state(), 60));
         l.setDistrict(cut(r.district(), 60));
         l.setVillage(cut(r.village(), 80));
-        l.setDscr(nz(r.dscr()));
-        l.setMonthlySurplus(nz(r.monthlySurplus()));
-        l.setFundingRequired(nz(r.fundingRequired()));
-        l.setOwnerContribution(nz(r.ownerContribution()));
-        l.setBreakEven(nz(r.breakEven()));
+        l.setDscr(amount(r.dscr(), "dscr", true, MAX_RATIO));
+        l.setMonthlySurplus(amount(r.monthlySurplus(), "monthlySurplus", true, MAX_RUPEES)); // a loss-making month is negative
+        l.setFundingRequired(amount(r.fundingRequired(), "fundingRequired", false, MAX_RUPEES));
+        l.setOwnerContribution(amount(r.ownerContribution(), "ownerContribution", false, MAX_RUPEES));
+        l.setBreakEven(amount(r.breakEven(), "breakEven", true, MAX_RATIO));
         l.setRiskLevel(cut(r.riskLevel(), 20));
         l.setDecisionKey(cut(r.decisionKey(), 20));
         l.setUdyam(cut(r.udyam(), 40));
@@ -87,7 +98,9 @@ public class PlatformService {
         // every new or edited listing goes back to the moderation queue before it is shown to investors
         l.setStatus("PENDING");
         l.setReviewNote(null);
-        listings.save(l);
+        listings.saveAndFlush(l);
+        // an edited listing has to be verified again; same transaction, so a failed save leaves the badge as it was
+        jdbc.update("UPDATE listings SET verified = FALSE, verified_note = NULL, verified_at = NULL WHERE owner = ?", o);
     }
 
     @Transactional
@@ -99,6 +112,7 @@ public class PlatformService {
     public void addInterest(String clientId, InterestRequest r) {
         String o = owner(clientId);
         if (r.amount() == null || r.amount().signum() <= 0) throw ApiException.badRequest("Invalid amount");
+        amount(r.amount(), "amount", false, MAX_RUPEES);
         Listing l = listings.findById(r.listingId() == null ? "" : r.listingId())
                 .orElseThrow(() -> ApiException.notFound("Listing"));
         if (!"APPROVED".equals(l.getStatus())) throw ApiException.badRequest("This listing is not open for interest yet");

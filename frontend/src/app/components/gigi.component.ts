@@ -6,6 +6,7 @@ import { Api } from '../core/api.service';
 import { Classic, CLASSIC_ROUTES, LocalAnswer } from '../core/classic.service';
 import { Net } from '../core/net.service';
 import { Answer, Citation } from '../core/models';
+import { IconComponent } from './icon.component';
 
 type Who = 'me' | 'bot' | 'team' | 'sys';
 interface Msg { who: Who; text: string; acts?: [string, string][]; cites?: Citation[]; ts: number; }
@@ -67,7 +68,7 @@ function fallback(text: string): LocalAnswer | null {
 @Component({
   selector: 'gm-gigi',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, IconComponent],
   template: `
     <button type="button" class="fab" (click)="toggle()" [attr.aria-expanded]="open()" aria-controls="gigiPanel" [attr.aria-label]="open() ? 'Close chat' : 'Chat with Gigi'">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 44L26 14L46 32Z" fill="#F6B24A"/><path d="M76 44L74 14L54 32Z" fill="#F6B24A"/>
@@ -122,19 +123,18 @@ function fallback(text: string): LocalAnswer | null {
             <button type="button" class="mic" [class.live]="listening()" (click)="listen()" [attr.aria-pressed]="listening()"
                     [attr.aria-label]="listening() ? 'Stop listening' : 'Speak your message'" title="Speak instead of typing. Your browser may send the audio to its maker to turn it into text."><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           }
-          <button type="submit" aria-label="Send" [disabled]="!input.trim()">&#10148;</button>
+          <button type="submit" aria-label="Send" [disabled]="!input.trim()"><gm-icon name="send" /></button>
         </form>
       </section>
     }
   `,
   styles: [`
     :host{position:fixed;right:18px;bottom:18px;z-index:60}
-    .fab{width:62px;height:62px;border-radius:50%;padding:6px;background:var(--surface);border:2px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.22);position:relative;animation:bob 3s ease-in-out infinite}
+    .fab{width:62px;height:62px;border-radius:50%;padding:6px;background:var(--surface);border:2px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.22);position:relative;transition:transform .15s ease-out}
     .fab:hover{transform:scale(1.06)}
     .fab svg{width:100%;height:100%}
     .dot{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
-    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-    @media (prefers-reduced-motion:reduce){.fab{animation:none}}
+    @media (prefers-reduced-motion:reduce){.fab{transition:none}.fab:hover{transform:none}}
     .panel{position:absolute;right:0;bottom:76px;width:min(390px,calc(100vw - 24px));height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column;
       background:var(--surface);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.25);overflow:hidden;animation:rise .22s ease-out}
     @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}

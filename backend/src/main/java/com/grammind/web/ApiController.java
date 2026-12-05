@@ -7,17 +7,15 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/** Health check and the classic page's own endpoints. The browser is identified by the X-Client-Id header. */
 @RestController
 @RequestMapping("/api")
 public class ApiController {
     private static final String CLIENT = "X-Client-Id";
     private final PlatformService service;
 
-    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
-
-    public ApiController(PlatformService service, org.springframework.jdbc.core.JdbcTemplate jdbc) {
+    public ApiController(PlatformService service) {
         this.service = service;
-        this.jdbc = jdbc;
     }
 
     @GetMapping("/health")
@@ -39,8 +37,6 @@ public class ApiController {
     public Map<String, Object> putListing(@RequestHeader(value = CLIENT, required = false) String client,
                                           @RequestBody ListingRequest body) {
         service.saveListing(client, body);
-        // an edited listing has to be verified again
-        jdbc.update("UPDATE listings SET verified = FALSE, verified_note = NULL, verified_at = NULL WHERE owner = ?", client);
         return Map.of("ok", true);
     }
 

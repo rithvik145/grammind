@@ -153,7 +153,7 @@ public class AdminController {
 
     @PostMapping("/login")
     public Login login(@RequestBody LoginRequest r, HttpServletRequest req) {
-        return auth.login(r.username(), r.password(), req.getRemoteAddr());
+        return auth.login(r.username(), r.password(), ClientIp.of(req));
     }
 
     @PostMapping("/logout")

@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { Api, errorText } from '../core/api.service';
 import { Listing } from '../core/models';
 import { InrPipe } from '../core/pipes';
+import { IconComponent } from '../components/icon.component';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, InrPipe, RouterLink],
+  imports: [FormsModule, InrPipe, RouterLink, IconComponent],
   template: `
     <h1>Marketplace</h1>
     <p class="sub">Approved village businesses looking for support. Save the ones you like, compare up to four, and offer your help.</p>
@@ -42,15 +43,15 @@ import { InrPipe } from '../core/pipes';
     <div class="grid">
       @for (l of listings(); track l.id) {
         <article class="card">
-          <div class="row tight" style="justify-content:space-between;align-items:flex-start">
+          <div class="card-head">
             <h3>{{ l.businessType }}</h3>
             <button type="button" class="star" [class.on]="api.savedListings().has(l.id)" (click)="save(l)"
                     [attr.aria-pressed]="api.savedListings().has(l.id)" [attr.aria-label]="(api.savedListings().has(l.id) ? 'Remove from shortlist: ' : 'Save to shortlist: ') + l.businessType">
-              {{ api.savedListings().has(l.id) ? '&#9733;' : '&#9734;' }}</button>
+              <gm-icon name="star" [filled]="api.savedListings().has(l.id)" /></button>
           </div>
           <p class="muted">{{ l.village }}{{ l.village ? ', ' : '' }}{{ l.district }}, {{ l.state }}</p>
           @if (l.mine) { <span class="tag mid">Yours - {{ l.status }}</span> }
-          @if (l.verified) { <span class="tag good" title="A GRAMMIND moderator checked this business's Udyam registration. It is not a guarantee of the business or its figures.">&#10003; Verified Business</span> }
+          @if (l.verified) { <span class="tag good" title="A GRAMMIND moderator checked this business's Udyam registration. It is not a guarantee of the business or its figures."><gm-icon name="check" /> Udyam verified</span> }
           @if (l.demo) { <span class="tag">Sample</span> }
           @if (l.riskLevel) { <span class="tag" [class.good]="l.riskLevel === 'Low'" [class.mid]="l.riskLevel === 'Moderate'" [class.bad]="l.riskLevel === 'High'">{{ l.riskLevel }} risk</span> }
           @for (s of l.sectors.slice(0, 3); track s) { <span class="tag">{{ s }}</span> }
@@ -82,7 +83,7 @@ import { InrPipe } from '../core/pipes';
           }
         </article>
       } @empty {
-        @if (!loading()) { <p class="muted">No listings match. Try clearing a filter. <a routerLink="/classic">Add your own business in the classic app.</a></p> }
+        @if (!loading()) { <p class="muted">No listings match. Try clearing a filter, or <a routerLink="/plan">list your own business</a>.</p> }
       }
     </div>
   `,
@@ -110,14 +111,18 @@ export class MarketPage implements OnInit {
     try { this.states.set((await this.api.states()).rows.map(r => r.name)); } catch { /* filter list stays empty */ }
   }
 
+  private loadSeq = 0;
+
   async load() {
+    const seq = ++this.loadSeq;
     this.loading.set(true);
     this.error.set('');
     try {
-      this.listings.set(await this.api.listings({
+      const rows = await this.api.listings({
         q: this.q, state: this.state, sector: this.sector, risk: this.risk, sort: this.sort, maxFunding: this.maxFunding, limit: 60,
-      }));
-    } catch (e) { this.error.set(errorText(e)); } finally { this.loading.set(false); }
+      });
+      if (seq === this.loadSeq) this.listings.set(rows); // filters changed again while this was loading
+    } catch (e) { if (seq === this.loadSeq) this.error.set(errorText(e)); } finally { if (seq === this.loadSeq) this.loading.set(false); }
   }
 
   pick(id: string) {

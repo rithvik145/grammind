@@ -4,10 +4,11 @@ import { Router } from '@angular/router';
 import { Api, errorText } from '../core/api.service';
 import { Match, Scheme } from '../core/models';
 import { InrPipe, IndianPipe } from '../core/pipes';
+import { IconComponent } from '../components/icon.component';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, InrPipe, IndianPipe],
+  imports: [FormsModule, InrPipe, IndianPipe, IconComponent],
   template: `
     <h1>Scheme &amp; subsidy matcher</h1>
     <p class="sub">Tell us about the enterprise. We check each scheme's published rules and show why it fits or does not.</p>
@@ -54,10 +55,10 @@ import { InrPipe, IndianPipe } from '../core/pipes';
       <div class="grid">
         @for (m of result(); track m.scheme.id) {
           <article class="card">
-            <div class="row tight" style="justify-content:space-between;align-items:flex-start">
+            <div class="card-head">
               <h3>{{ m.scheme.name }}</h3>
               <button type="button" class="star" [class.on]="api.savedSchemes().has(m.scheme.id)" (click)="save(m.scheme)"
-                      [attr.aria-pressed]="api.savedSchemes().has(m.scheme.id)" [attr.aria-label]="'Save ' + m.scheme.name">{{ api.savedSchemes().has(m.scheme.id) ? '&#9733;' : '&#9734;' }}</button>
+                      [attr.aria-pressed]="api.savedSchemes().has(m.scheme.id)" [attr.aria-label]="'Save to shortlist: ' + m.scheme.name"><gm-icon name="star" [filled]="api.savedSchemes().has(m.scheme.id)" /></button>
             </div>
             <span class="tag" [class.good]="m.fit === 'ELIGIBLE'" [class.mid]="m.fit === 'POSSIBLE'">{{ m.fit === 'ELIGIBLE' ? 'Likely eligible' : 'Possible - check limits' }}</span>
             <span class="tag">{{ m.scheme.kind.toLowerCase() }}</span>
@@ -65,7 +66,8 @@ import { InrPipe, IndianPipe } from '../core/pipes';
             @if (m.scheme.summary) { <p class="muted">{{ m.scheme.summary }}</p> }
             <ul class="checks">@for (c of m.checks; track c.name) { <li [class.no]="!c.ok"><b>{{ c.name }}:</b> {{ c.text }}</li> }</ul>
             <div class="row tight" style="margin-top:8px">
-              <label class="row tight" style="align-items:center;font-size:14px"><input type="checkbox" [checked]="picked().includes(m.scheme.id)" (change)="pick(m.scheme.id)"> Compare</label>
+              <label class="row tight" style="align-items:center;font-size:14px"><input type="checkbox" [checked]="picked().includes(m.scheme.id)" (change)="pick(m.scheme.id)"
+                  [disabled]="!picked().includes(m.scheme.id) && picked().length >= 4"> Compare</label>
               <span class="grow"></span>
               @if (m.scheme.url) { <a class="ghost" [href]="m.scheme.url" target="_blank" rel="noopener noreferrer">Official page</a> }
             </div>
@@ -77,7 +79,7 @@ import { InrPipe, IndianPipe } from '../core/pipes';
 
     @if (picked().length) {
       <div class="card panel row" role="region" aria-label="Comparison basket">
-        <span class="grow"><b>{{ picked().length }}</b> schemes selected</span>
+        <span class="grow"><b>{{ picked().length }}</b> selected for comparison (max 4)</span>
         <button class="ghost" type="button" (click)="picked.set([])">Clear</button>
         <button class="go" type="button" [disabled]="picked().length < 2" (click)="compare()">Compare rules side by side</button>
       </div>
@@ -85,7 +87,7 @@ import { InrPipe, IndianPipe } from '../core/pipes';
 
     <h2 style="margin-top:24px">All schemes</h2>
     <div class="row panel">
-      <label class="f grow"><span>Search</span><input name="sq" [(ngModel)]="sq" (ngModelChange)="browse()" placeholder="Name or keyword"></label>
+      <label class="f grow"><span>Search</span><input name="sq" [(ngModel)]="sq" (ngModelChange)="browseSoon()" placeholder="Name or keyword"></label>
       <label class="f"><span>Type</span><select name="sk" [(ngModel)]="sk" (ngModelChange)="browse()">
         <option value="">All</option><option value="SUBSIDY">Subsidy</option><option value="CREDIT">Bank credit</option><option value="GUARANTEE">Guarantee</option><option value="SUBVENTION">Interest subvention</option></select></label>
     </div>
@@ -95,7 +97,8 @@ import { InrPipe, IndianPipe } from '../core/pipes';
         @for (s of all(); track s.id) {
           <tr><td>{{ s.name }}</td><td>{{ s.kind.toLowerCase() }}</td><td>{{ s.benefit }}</td>
             <td class="n">{{ s.maxFunding ? (s.maxFunding | inr) : '-' }}</td><td>{{ s.states.join(', ') }}</td>
-            <td><button type="button" class="star" [class.on]="api.savedSchemes().has(s.id)" (click)="save(s)" [attr.aria-label]="'Save ' + s.name">{{ api.savedSchemes().has(s.id) ? '&#9733;' : '&#9734;' }}</button></td></tr>
+            <td><button type="button" class="star" [class.on]="api.savedSchemes().has(s.id)" (click)="save(s)"
+                    [attr.aria-pressed]="api.savedSchemes().has(s.id)" [attr.aria-label]="'Save to shortlist: ' + s.name"><gm-icon name="star" [filled]="api.savedSchemes().has(s.id)" /></button></td></tr>
         }
       </tbody></table></div>
 
@@ -174,8 +177,18 @@ export class SchemesPage implements OnInit {
     } catch (e) { this.error.set(errorText(e)); } finally { this.busy.set(false); }
   }
 
+  private browseSeq = 0;
+  private browseTimer?: ReturnType<typeof setTimeout>;
+
+  /** typing waits for a short pause, so one request goes out per search, not one per letter */
+  browseSoon() { clearTimeout(this.browseTimer); this.browseTimer = setTimeout(() => this.browse(), 250); }
+
   async browse() {
-    try { this.all.set(await this.api.schemes({ q: this.sq, kind: this.sk })); } catch (e) { this.error.set(errorText(e)); }
+    const seq = ++this.browseSeq;
+    try {
+      const rows = await this.api.schemes({ q: this.sq, kind: this.sk });
+      if (seq === this.browseSeq) this.all.set(rows); // a slower, older answer must not replace a newer one
+    } catch (e) { if (seq === this.browseSeq) this.error.set(errorText(e)); }
   }
 
   async save(s: Scheme) { try { await this.api.toggleSaved('scheme', s.id); } catch (e) { this.error.set(errorText(e)); } }

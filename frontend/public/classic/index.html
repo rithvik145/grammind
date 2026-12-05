@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+/* Embedded inside the main GRAMMIND site (?embed=1): the site provides the header, intro and Gigi. */
+window.GM_EMBED = /[?&]embed=1/.test(location.search) && window.parent !== window;
+if (window.GM_EMBED) document.documentElement.classList.add("gm-embed");
+</script>
+<style>
+html.gm-embed .nav .brand, html.gm-embed .nav .nav-links, html.gm-embed .nav .burger,
+html.gm-embed .tabbar, html.gm-embed #gmChatBtn, html.gm-embed #gmChat, html.gm-embed #gmIntro { display:none !important }
+html.gm-embed .nav { position:static; border-bottom:0; background:transparent; backdrop-filter:none }
+html.gm-embed .nav::after { display:none } /* the header underline: with a static nav it drew a stray yellow line across the page */
+html.gm-embed .nav .nav-in { justify-content:flex-end; height:auto; padding-top:8px; padding-bottom:0 }
+html.gm-embed .page { padding-bottom:96px }
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAMMIND — Turning rural business potential into informed decisions and responsible capital</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martel:wght@700;800&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var d=document.documentElement,t=localStorage.getItem("gm_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");d.setAttribute("data-theme",t);if(localStorage.getItem("gm_text")==="large")d.setAttribute("data-text","large")}catch(e){}</script>
+<link rel="stylesheet" href="/classic/css/classic.css">
+</head>
+<body>
+<template id="gmIntroTpl">
+<div id="gmIntro" role="presentation" aria-hidden="true">
+  <div class="gm-stage">
+    <svg viewBox="-13 0 300 170" fill="none">
+      <defs>
+        <linearGradient id="gmGradG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8CF5C6"/><stop offset="1" stop-color="#14A06A"/></linearGradient>
+        <linearGradient id="gmGradM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9DDF5"/></linearGradient>
+      </defs>
+      <!-- G : Gram (village) with a sprout growing from its bar -->
+      <path class="gm-stroke gm-g" pathLength="100" d="M106.8 49.1A48 48 0 1 0 118 80H78"/>
+      <path class="gm-stroke gm-stem" pathLength="100" d="M98 80V54"/>
+      <path class="gm-leaf" style="animation-delay:1.25s" d="M98 66C86 64 80 56 82 48C92 50 98 57 98 66Z"/>
+      <path class="gm-leaf" style="animation-delay:1.4s" d="M98 60C110 58 116 50 114 42C104 44 98 51 98 60Z"/>
+      <!-- signal from the sprout to the M -->
+      <path class="gm-stroke gm-trail" pathLength="100" d="M98 52C118 12 146 12 165 38"/>
+      <circle r="5" fill="#fff" opacity="0">
+        <set attributeName="opacity" to="1" begin="1.35s"/>
+        <animateMotion path="M98 52C118 12 146 12 165 38" begin="1.35s" dur=".5s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".5 0 .5 1"/>
+        <set attributeName="opacity" to="0" begin="1.85s"/>
+      </circle>
+      <!-- M : Mind (a network of connected nodes) -->
+      <path class="gm-link" d="M165 38H245"/>
+      <path class="gm-link" d="M165 128H245"/>
+      <path class="gm-stroke gm-m" pathLength="100" d="M165 128V38L205 98L245 38V128"/>
+      <circle class="gm-node" style="animation-delay:1.75s,3s" cx="165" cy="128" r="7"/>
+      <circle class="gm-node" style="animation-delay:1.95s,3.1s" cx="165" cy="38" r="7"/>
+      <circle class="gm-node" style="animation-delay:2.15s,3.2s" cx="205" cy="98" r="7"/>
+      <circle class="gm-node" style="animation-delay:2.35s,3.3s" cx="245" cy="38" r="7"/>
+      <circle class="gm-node" style="animation-delay:2.55s,3.4s" cx="245" cy="128" r="7"/>
+    </svg>
+  </div>
+  <div class="gm-word"><span><b>G</b>RAM</span><span><i>M</i>IND</span></div>
+  <div class="gm-tag">Village roots &middot; Smart decisions</div>
+  <div class="gm-skip">Click to skip</div>
+</div>
+</template>
+<script src="/classic/js/intro.js"></script>
+
+
+
+<nav class="nav no-print" aria-label="Main Navigation">
+  <div class="nav-in">
+    <div class="brand" onclick="go('home')">
+      <svg class="brand-logo-svg" viewBox="14 24 247 120" fill="none" role="img" aria-label="GRAMMIND">
+        <path d="M106.8 49.1A48 48 0 1 0 118 80H78" stroke="#0E7A52" stroke-width="15" stroke-linecap="round"/>
+        <path d="M98 80V56" stroke="#8CCB4A" stroke-width="7" stroke-linecap="round"/>
+        <path d="M98 68C86 66 80 58 82 50C92 52 98 59 98 68Z" fill="#8CCB4A"/>
+        <path d="M98 62C110 60 116 52 114 44C104 46 98 53 98 62Z" fill="#8CCB4A"/>
+        <path d="M165 128V38L205 98L245 38V128" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="165" cy="38" r="9" fill="#E9A216"/><circle cx="205" cy="98" r="9" fill="#E9A216"/><circle cx="245" cy="38" r="9" fill="#E9A216"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">GRAMMIND</span>
+        <span class="brand-sub">Closed-loop rural finance</span>
+      </div>
+    </div>
+
+    <button class="burger" id="burger" type="button" aria-label="Toggle menu" aria-expanded="false" onclick="toggleNav()">☰</button>
+
+    <div class="nav-links" id="navLinks">
+      <button type="button" data-nav="home" aria-current="page" onclick="go('home')" data-i18n="nav_home">Home</button>
+      <button type="button" data-nav="advisory" onclick="go('advisory')" data-i18n="nav_advisory">Business Advisory</button>
+      <button type="button" data-nav="passport" onclick="go('passport')" data-i18n="nav_passport">Business Passport</button>
+      <button type="button" data-nav="invest" onclick="go('invest')" data-i18n="nav_invest">Invest</button>
+      <button type="button" data-nav="funding" onclick="go('funding')" data-i18n="nav_funding">My Funding</button>
+    </div>
+
+    <div class="nav-right">
+      <select id="langSelect" aria-label="Select Language" onchange="onLanguageChanged()">
+        <option value="en" selected>English</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="ur">اردو (Urdu)</option>
+      </select>
+      <button type="button" class="icon-btn hide-sm" onclick="openHelp()" data-i18n="btn_help">Help</button>
+      <button type="button" class="icon-btn" id="btnText" onclick="toggleBigText()" aria-pressed="false" aria-label="Larger text" title="Larger text">A+</button>
+      <button type="button" class="icon-btn" id="btnTheme" onclick="toggleTheme()" aria-label="Switch to dark theme" title="Switch theme">&#9790;</button>
+      <button type="button" class="icon-btn" onclick="openProfile('ent')" data-i18n="btn_profile">Profile</button>
+    </div>
+  </div>
+</nav>
+
+<nav class="tabbar no-print" aria-label="Quick navigation">
+  <button type="button" data-nav="home" aria-current="page" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="nav_home">Home</span></button>
+  <button type="button" data-nav="advisory" onclick="go('advisory')"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg><span data-i18n="nav_advisory">Business Advisory</span></button>
+  <button type="button" data-nav="passport" onclick="go('passport')"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7"/><path d="M9 17h7"/></svg><span data-i18n="nav_passport">Business Passport</span></button>
+  <button type="button" data-nav="invest" onclick="go('invest')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.5c-.6-.9-1.7-1.3-3-1.3-1.7 0-3 .8-3 2s1.2 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.3 0-2.4-.4-3-1.3"/></svg><span data-i18n="nav_invest">Invest</span></button>
+  <button type="button" data-nav="funding" onclick="go('funding')"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="14" r="1.2"/></svg><span data-i18n="nav_funding">My Funding</span></button>
+</nav>
+
+<!-- HOME -->
+<section class="page active" id="page-home">
+<div class="wrap">
+  <div class="hero3">
+    <div class="h3-copy">
+      <h1 data-i18n="hero_h1">Will your business grow?</h1>
+      <p class="lead" data-i18n="hero_p">Find out in about five minutes whether your business can repay a loan, and which government schemes you can use.</p>
+      <div class="cta">
+        <button type="button" class="btn btn-primary" onclick="go('startbiz')" data-i18n="btn_analyze_biz">Analyze My Business</button>
+        <button type="button" class="btn btn-ghost" onclick="go('startinv')" data-i18n="btn_explore_biz">Explore Businesses</button>
+      </div>
+    </div>
+
+    <figure class="h3-plant" aria-hidden="true">
+      <svg id="sprout" viewBox="0 0 320 360" data-state="go" role="img" aria-label="A healthy plant in a pot">
+        <defs><clipPath id="sClip"><rect x="0" y="0" width="320" height="268"/></clipPath></defs>
+        <circle class="s-sun" cx="236" cy="78" r="38"/>
+        <ellipse class="s-soil" cx="160" cy="266" rx="62" ry="8"/>
+        <g clip-path="url(#sClip)">
+          <g class="s-tilt">
+            <g class="s-sway">
+              <g id="sGrow">
+                <path class="s-stem" d="M160 300 C154 220 168 140 160 44"/>
+                <path class="lf l" style="transform-origin:160px 222px" d="M160 222c-18-24-60-24-72-6c18 20 54 22 72 6z"/>
+                <path class="lf r" style="transform-origin:160px 190px" d="M160 190c18-24 60-24 72-6c-18 20-54 22-72 6z"/>
+                <path class="lf l" style="transform-origin:160px 152px" d="M160 152c-16-22-52-22-62-5c16 18 46 20 62 5z"/>
+                <path class="lf r" style="transform-origin:160px 120px" d="M160 120c16-22 52-22 62-5c-16 18-46 20-62 5z"/>
+                <path class="lf l" style="transform-origin:160px 86px" d="M160 86c-12-18-40-18-48-4c12 14 36 16 48 4z"/>
+                <g class="s-bud"><path class="lf l" style="transform-origin:160px 48px" d="M160 48c-8-14-26-16-32-6c8 10 24 12 32 6z"/><path class="lf r" style="transform-origin:160px 48px" d="M160 48c8-14 26-16 32-6c-8 10-24 12-32 6z"/></g>
+                <g class="s-flower" style="transform-origin:160px 42px">
+                  <circle cx="160" cy="28" r="10"/><circle cx="174" cy="36" r="10"/><circle cx="174" cy="50" r="10"/>
+                  <circle cx="160" cy="57" r="10"/><circle cx="146" cy="50" r="10"/><circle cx="146" cy="36" r="10"/>
+                  <circle class="s-eye" cx="160" cy="43" r="8"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+        <rect class="s-rim" x="84" y="262" width="152" height="22" rx="7"/>
+        <path class="s-pot" d="M94 284H226L212 350H108Z"/>
+        <path class="s-band" d="M98 302H222L219 316H101Z"/>
+      </svg>
+    </figure>
+  </div>
+</div>
+
+<div class="dado" aria-hidden="true"></div>
+
+<div class="wrap">
+  <div class="doors">
+    <button type="button" class="door biz" onclick="go('startbiz')">
+      <span class="door-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12C12 8.5 9.5 6 5 6c0 4 2.8 6 7 6z"/><path d="M12 10c0-3.2 2.4-5.5 7-5.5 0 3.8-2.6 5.5-7 5.5z"/><path d="M7 21h10"/></svg></span>
+      <b data-i18n="card_ent_title">Build a business with confidence.</b>
+      <span data-i18n="card_ent_sub">Understand whether the business you are about to start can survive before committing capital or taking a loan.</span>
+      <em>Check my business</em>
+    </button>
+    <button type="button" class="door inv" onclick="go('startinv')">
+      <span class="door-ic inv" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
+      <b data-i18n="card_fund_title">Discover promising rural businesses.</b>
+      <span data-i18n="card_fund_sub">Browse enterprises that have shared their Business Passport and evaluate their numbers transparently.</span>
+      <em>See who needs funds</em>
+    </button>
+  </div>
+
+  <div class="seek">
+    <div class="seek-head">
+      <h2>Looking for support right now</h2>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="go('invest')">See all businesses</button>
+    </div>
+    <div class="seek-list" id="homeSeek"></div>
+  </div>
+
+  <div class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>1</b><div><h3>Tell us your numbers</h3><p>Your business, your village, what you sell and spend.</p></div></li>
+      <li><b>2</b><div><h3>See if it can repay</h3><p>A clear go, change or stop, with the reasons and a stress test.</p></div></li>
+      <li><b>3</b><div><h3>Meet the right money</h3><p>Government schemes you fit, and supporters who fund village businesses.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="disclaimer" data-i18n="prototype_disclaimer">
+    Every figure here is worked out from the numbers you enter. Listings marked Sample are examples. No money moves through GRAMMIND.
+  </div>
+</div>
+</section>
+
+<!-- ADVISORY -->
+<section class="page" id="page-startbiz">
+  <div class="start">
+    <div class="big" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12C12 8.5 9.5 6 5 6c0 4 2.8 6 7 6z"/><path d="M12 10c0-3.2 2.4-5.5 7-5.5 0 3.8-2.6 5.5-7 5.5z"/><path d="M7 21h10"/></svg></div>
+    <h1>Can your business repay a loan?</h1>
+    <p class="lead">Answer a few simple questions. We will tell you if your business looks safe to fund and which government schemes you can use.</p>
+    <ol>
+      <li><b>1</b>Tell us about your business</li>
+      <li><b>2</b>See if it can repay a loan</li>
+      <li><b>3</b>Find schemes that fit you</li>
+    </ol>
+    <button type="button" class="btn btn-primary go" onclick="go('advisory')">Analyze My Business</button>
+    <button type="button" class="alt" onclick="go('home')">Back to home</button>
+  </div>
+</section>
+
+<section class="page" id="page-startinv">
+  <div class="start">
+    <div class="big inv" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></div>
+    <h1>Back a rural business</h1>
+    <p class="lead">See real village businesses that need funding, check how safe each one is, and offer your support.</p>
+    <ol>
+      <li><b>1</b>Browse businesses looking for funds</li>
+      <li><b>2</b>Check the risk and repayment score</li>
+      <li><b>3</b>Offer an amount you are comfortable with</li>
+    </ol>
+    <button type="button" class="btn btn-primary go" onclick="go('invest')">Browse Businesses</button>
+    <button type="button" class="alt" onclick="go('home')">Back to home</button>
+  </div>
+</section>
+
+<section class="page" id="page-advisory">
+<div class="wrap">
+  <h1 class="h-page" data-i18n="nav_advisory">Business Advisory</h1>
+  <p class="sub-page" data-i18n="adv_subpage">Four steps from location and capital to a clear financial decision.</p>
+
+  <div class="progress-track"><div class="progress-fill" id="progFill" style="width:25%"></div></div>
+  <div class="stepper" id="stepper">
+    <button type="button" data-step="1" aria-current="step" onclick="redoStep(1)"><span class="sn" data-i18n="step_1">Step 1</span><span class="st" data-i18n="step1_t">Profile &amp; Location</span></button>
+    <button type="button" data-step="2" onclick="redoStep(2)"><span class="sn" data-i18n="step_2">Step 2</span><span class="st" data-i18n="step2_t">Business</span></button>
+    <button type="button" data-step="3" onclick="redoStep(3)"><span class="sn" data-i18n="step_3">Step 3</span><span class="st" data-i18n="step3_t">Stress Test</span></button>
+    <button type="button" data-step="4" onclick="redoStep(4)"><span class="sn" data-i18n="step_4">Step 4</span><span class="st" data-i18n="step4_t">Decision</span></button>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="stepbox" data-panel="1">
+    <div class="grid g2" style="align-items:start">
+      <div class="card pad">
+        <div class="sec-title" data-i18n="sec_ent_loc">Entrepreneur &amp; location</div>
+
+        <div class="udyam-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b style="font-size:13px;color:var(--navy)" data-i18n="udyam_title">Udyam (MSME) Sync</b>
+            <button type="button" class="btn btn-navy btn-sm" onclick="syncUdyam()">↻ <span data-i18n="btn_sync_udyam">Sync Udyam</span></button>
+          </div>
+          <div class="field" style="margin:8px 0 4px">
+            <input type="text" id="inUdyam" placeholder="UDYAM-TS-09-0014821" oninput="syncFromAdvisory('udyam')">
+          </div>
+          <div class="udyam-chips">
+            <button type="button" class="udyam-chip" onclick="applySampleUdyam('UDYAM-TN-02-0048192')">TN Dairy</button>
+            <button type="button" class="udyam-chip" onclick="applySampleUdyam('UDYAM-TS-09-0014821')">TS Poultry</button>
+            <button type="button" class="udyam-chip" onclick="applySampleUdyam('UDYAM-MH-19-0083410')">MH Agro Drone</button>
+            <button type="button" class="udyam-chip" onclick="applySampleUdyam('UDYAM-KA-03-0055120')">KA Solar Pump</button>
+            <button type="button" class="udyam-chip" onclick="applySampleUdyam('UDYAM-GJ-01-0071209')">GJ Organic</button>
+            <button type="button" class="udyam-chip" onclick="applySampleUdyam('UDYAM-UP-14-0092145')">UP Flour Mill</button>
+          </div>
+          <div class="udyam-status" id="udyamStatus">Enter or select a sample Udyam number to sync MSME sector &amp; nearby registered competitors.</div>
+        </div>
+
+        <div class="field">
+          <label for="inName" data-i18n="lbl_name">Entrepreneur Name</label>
+          <input type="text" id="inName" placeholder="Rajesh Kumar" oninput="syncFromAdvisory('name')">
+        </div>
+
+        <div class="frow">
+          <div class="field">
+            <label for="inState" data-i18n="lbl_state">State / UT</label>
+            <select id="inState" onchange="onStateChange()"></select>
+          </div>
+          <div class="field">
+            <label for="inDistrictSearch" data-i18n="lbl_district">District (Search &amp; Select)</label>
+            <div class="combo-wrap">
+              <input type="text" id="inDistrictSearch" placeholder="Type or select district..." autocomplete="off" onfocus="openCombo('dist', true)" onclick="openCombo('dist', true)" oninput="filterDistrictCombo(false)">
+              <button type="button" class="combo-btn" aria-label="Show all districts" onclick="openCombo('dist', true)">▾</button>
+            </div>
+            <div class="combo-list" id="distComboList"></div>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="field">
+            <label for="inCitySearch" data-i18n="lbl_village">Village / Town (Search &amp; Select)</label>
+            <div class="combo-wrap">
+              <input type="text" id="inCitySearch" placeholder="Search village or town..." autocomplete="off" onfocus="openCombo('city', true)" onclick="openCombo('city', true)" oninput="filterCityCombo()">
+              <button type="button" class="combo-btn" aria-label="Show villages and towns" onclick="openCombo('city', true)">▾</button>
+            </div>
+            <div class="combo-list" id="cityComboList"></div>
+          </div>
+          <div class="field">
+            <label for="inPincode" data-i18n="lbl_pin">PIN Code</label>
+            <input type="text" id="inPincode" value="501506" inputmode="numeric" maxlength="6" autocomplete="postal-code" oninput="syncFromAdvisory('pin'); pinTyped(this.value)">
+            <div class="udyam-status" id="pinNote" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="field">
+            <label for="inPopulation" data-i18n="lbl_pop">Target Population</label>
+            <div class="hint" id="popSourceNote">Source: Office of the Registrar General &amp; Census Commissioner, India (Census 2011)</div>
+            <input type="number" id="inPopulation" value="35003674" min="0" step="500" inputmode="numeric" oninput="syncFromAdvisory('pop')">
+          </div>
+          <div class="field">
+            <label for="inCapital" data-i18n="lbl_capital">Own Capital (₹)</label>
+            <input type="number" id="inCapital" value="90000" min="0" step="5000" inputmode="numeric" oninput="syncFromAdvisory('cap')">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inProjectCost" data-i18n="lbl_proj_cost">Indicative Project Cost (₹)</label>
+          <input type="number" id="inProjectCost" value="150000" min="0" step="5000" inputmode="numeric" oninput="syncFromAdvisory('cost')">
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="loadDemoProfile()" data-i18n="btn_demo_profile">🎲 Load Demo Profile</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openProfile('ent')">👤 Edit in Profile</button>
+        </div>
+      </div>
+
+      <div class="card pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <div class="sec-title" style="margin:0" data-i18n="sec_reg_map">Regional map</div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnToggleTiles" onclick="toggleMapMode()">🌐 Live Tiles</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="refreshMapView(true)">↻ Center Map</button>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <div id="map"></div>
+          <div class="map-fallback show" id="mapFallback">
+            <svg class="mf-svg" id="mfSvg" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"></svg>
+            <div class="mf-top">
+              <div class="mf-info">
+                <span class="badge b-green" id="mfStateBadge">Telangana</span>
+                <h4 style="margin-top:6px;font-size:15px" id="mfLocTitle">Kothapally, Hyderabad</h4>
+                <p class="note" id="mfLocCoords">Lat 17.3850° N · Lon 78.4867° E</p>
+              </div>
+              <div class="mf-zoom">
+                <button type="button" onclick="zoomVectorMap(0.35)" title="Zoom in">+</button>
+                <button type="button" onclick="zoomVectorMap(-0.35)" title="Zoom out">−</button>
+                <button type="button" onclick="resetVectorMap()" title="Reset view" style="font-size:12px">⌂</button>
+              </div>
+            </div>
+            <div class="mf-bottom">
+              <span>Click any state dot or drag to pan</span>
+              <span id="mfZoomLabel" style="font-weight:700">Zoom 1.0x</span>
+            </div>
+          </div>
+        </div>
+        <div class="shops" id="shopsBox">
+          <div class="shops-bar">
+            <label for="shopRadius">Shops within</label>
+            <select id="shopRadius" onchange="if (shopData) showShops()">
+              <option value="1">1 km</option><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="15">15 km</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="btnShops" onclick="showShops()">📍 Show shops on map</button>
+          </div>
+          <p class="note" id="shopsNote" role="status" aria-live="polite">Real shops from OpenStreetMap. Click a dot to open that spot in Google Maps.</p>
+          <ul class="shop-list" id="shopList"></ul>
+          <a class="note" id="shopsGoogle" target="_blank" rel="noopener noreferrer" hidden>Search this area in Google Maps ↗</a>
+        </div>
+        <div class="disclaimer" style="margin-top:12px" data-i18n="map_disclaimer">
+          Map positions are approximate, placed by district.
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:18px">
+      <button type="button" class="btn btn-primary" onclick="setStep(2)" data-i18n="btn_cont_biz">Continue to Business →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="stepbox" data-panel="2" hidden>
+    <div class="card pad">
+      <div class="sec-title" data-i18n="sec_biz_act">Choose your business activity</div>
+      <p class="note" style="margin-bottom:12px" data-i18n="note_biz_act">Selecting a sector loads typical unit pricing, daily cost benchmarks, and nearby Udyam MSME competitor density.</p>
+      <div class="cat-bar" id="bizCatBar"></div>
+      <div class="biz-grid" id="bizGrid"></div>
+    </div>
+
+    <div class="card pad radar" id="bizRadar">
+      <div class="radar-head">
+        <div>
+          <h3 id="rdTitle">Business radar</h3>
+          <div class="note" id="rdSub">Pick a business above to see how crowded your area is.</div>
+        </div>
+      </div>
+      <div class="rd-tabs" role="tablist" aria-label="Business radar sections">
+        <button type="button" class="rd-tab" role="tab" aria-selected="true" data-rd="near">Nearby businesses</button>
+        <button type="button" class="rd-tab" role="tab" aria-selected="false" data-rd="learn">Learn it (SWAYAM)</button>
+        <button type="button" class="rd-tab" role="tab" aria-selected="false" data-rd="schemes">Schemes you fit</button>
+        <button type="button" class="rd-tab" role="tab" aria-selected="false" data-rd="licence">Licence checklist</button>
+        <button type="button" class="rd-tab" role="tab" aria-selected="false" data-rd="season">Busy &amp; slow months</button>
+      </div>
+      <div class="rd-pane" id="rd-near"></div>
+      <div class="rd-pane" id="rd-learn" hidden></div>
+      <div class="rd-pane" id="rd-schemes" hidden></div>
+      <div class="rd-pane" id="rd-licence" hidden></div>
+      <div class="rd-pane" id="rd-season" hidden></div>
+    </div>
+
+    <div class="card pad" style="margin-top:16px">
+      <div class="sec-title" data-i18n="sec_biz_eco">Business economics</div>
+      <div class="grid g4">
+        <div class="field" style="margin:0">
+          <label for="inUnitPrice" data-i18n="lbl_unit_price">Unit Price (₹)</label>
+          <input type="number" id="inUnitPrice" value="48" min="0" step="1" inputmode="decimal" oninput="recalc()">
+        </div>
+        <div class="field" style="margin:0">
+          <label for="inVolume" data-i18n="lbl_daily_vol">Daily Volume</label>
+          <input type="number" id="inVolume" value="180" min="0" step="1" inputmode="numeric" oninput="recalc()">
+        </div>
+        <div class="field" style="margin:0">
+          <label for="inDailyCost" data-i18n="lbl_daily_cost">Daily Costs (₹)</label>
+          <input type="number" id="inDailyCost" value="3800" min="0" step="50" inputmode="numeric" oninput="recalc()">
+        </div>
+        <div class="field" style="margin:0">
+          <label for="inCompetitors" data-i18n="lbl_competitors">Nearby Competitors (Udyam)</label>
+          <input type="number" id="inCompetitors" value="2" min="0" step="1" inputmode="numeric" oninput="recalc()">
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost" onclick="setStep(1)" data-i18n="btn_back">← Back</button>
+      <button type="button" class="btn btn-primary" onclick="setStep(3)" data-i18n="btn_cont_stress">Continue to Stress Test →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="stepbox" data-panel="3" hidden>
+    <div class="grid g2" style="align-items:start">
+      <div class="card pad">
+        <div class="sec-title" data-i18n="sec_scenario">Scenario simulation</div>
+        <p class="note" style="margin-bottom:16px" data-i18n="note_scenario">Simulate market price drops and cost inflation.</p>
+        <div class="slider">
+          <div class="top"><label for="slPriceDrop" data-i18n="lbl_price_drop">Market Price Change</label><span class="val" id="lblPriceDropVal">0%</span></div>
+          <input type="range" id="slPriceDrop" min="-40" max="20" value="0" step="1" oninput="recalc()">
+        </div>
+        <div class="slider">
+          <div class="top"><label for="slCostInc" data-i18n="lbl_cost_inc">Cost Inflation</label><span class="val" id="lblCostIncVal">+0%</span></div>
+          <input type="range" id="slCostInc" min="0" max="40" value="0" oninput="recalc()">
+        </div>
+        <div id="resilienceBox"></div>
+      </div>
+
+      <div class="card pad">
+        <div class="sec-title" data-i18n="sec_norm_vs_stress">Normal scenario vs stress scenario</div>
+        <div class="scrollx">
+          <table class="tbl">
+            <thead><tr><th data-i18n="col_metric">Metric</th><th class="num" data-i18n="col_normal">Normal</th><th class="num" data-i18n="col_stress">Stress</th><th class="num" data-i18n="col_change">Change</th></tr></thead>
+            <tbody id="stressTbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost" onclick="setStep(2)" data-i18n="btn_back">← Back</button>
+      <button type="button" class="btn btn-primary" onclick="runAnalysis()" data-i18n="btn_analyze">⚡ Analyze Business</button>
+    </div>
+    <p class="note" style="margin-top:10px">What you enter in this analysis, what you try, any errors, your IP address and its approximate location (city or district) are saved for 90 days so the GRAMMIND team can help you.</p>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="stepbox" data-panel="4" hidden>
+    <div class="loadwrap" id="loadwrap">
+      <div class="spin"></div>
+      <h3 style="margin-bottom:14px" data-i18n="load_title">Analyzing Business Profile…</h3>
+      <ul class="loadsteps" id="loadsteps">
+        <li data-i18n="load_s1">Evaluating revenue assumptions</li>
+        <li data-i18n="load_s2">Calculating break-even</li>
+        <li data-i18n="load_s3">Measuring repayment safety</li>
+        <li data-i18n="load_s4">Running stress scenario</li>
+        <li data-i18n="load_s5">Generating decision</li>
+      </ul>
+    </div>
+
+    <div id="resultBox">
+      <div class="ai-voice-bar no-print">
+        <div class="ai-voice-status">
+          <span class="pulse-circle" id="aiVoicePulse"></span>
+          <span id="aiVoiceStatusText" data-i18n="ai_assistant_ready">AI Voice Assistant: Ready</span>
+        </div>
+        <div class="voice-controls">
+          <select id="voiceGenderSelect" class="voice-gender-select" aria-label="Voice Gender" onchange="speakDecisionSummary()">
+            <option value="female" selected>Female Voice</option>
+            <option value="male">Male Voice</option>
+          </select>
+          <button type="button" class="btn btn-white btn-sm" onclick="speakDecisionSummary()" data-i18n="btn_listen">🔊 Speak</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="stopSpeech()" data-i18n="btn_stop">■ Stop</button>
+        </div>
+      </div>
+
+      <div class="ai-captions-box" id="aiCaptionsBox">
+        <div class="ai-captions-text" id="aiCaptionsText"></div>
+      </div>
+
+      <div class="decision" id="decisionCard"></div>
+
+      <div style="display:flex;gap:10px;margin:14px 0;flex-wrap:wrap" class="no-print">
+        <button type="button" class="btn btn-navy btn-sm" onclick="generatePassport()" data-i18n="btn_gen_passport">📄 Generate Business Passport</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="downloadReadiness(this)" title="One PDF with your figures, repayment capacity and matching schemes, to show a bank or investor">🏦 Bank-ready report (PDF)</button>
+      </div>
+
+      <div class="metrics" id="metricGrid" style="margin-bottom:16px"></div>
+
+      <div class="grid g2" style="align-items:start">
+        <div class="card pad">
+          <h3 style="font-size:17px;margin-bottom:8px" data-i18n="h_why_decision">Why did GRAMMIND reach this decision?</h3>
+          <div id="reasonsOk"></div>
+        </div>
+        <div class="card pad">
+          <h3 style="font-size:17px;margin-bottom:8px" data-i18n="h_risks">Risks to understand</h3>
+          <div id="reasonsRisk"></div>
+        </div>
+      </div>
+
+      <div class="card pad" style="margin-top:16px" id="loanPlanner"></div>
+
+      <div class="card pad" style="margin-top:16px">
+        <div class="sec-title" data-i18n="sec_roadmap">90-day execution roadmap</div>
+        <div class="road" id="roadmap"></div>
+      </div>
+
+      <div class="card pad" style="margin-top:16px;border:1.5px solid var(--navy)">
+        <h3 style="font-size:17px;margin-bottom:6px" data-i18n="h_fund_visibility">Make this business visible to potential funders?</h3>
+        <p class="note" style="margin-bottom:12px" data-i18n="note_fund_visibility">Listing is optional. Only aggregate business metrics are shared.</p>
+        <div id="visibilityPreview"></div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost" onclick="setVisibility(false)" data-i18n="btn_keep_private">Keep Private</button>
+          <button type="button" class="btn btn-navy" onclick="setVisibility(true)" data-i18n="btn_list_invest">List on GRAMMIND Invest</button>
+        </div>
+        <p class="note" id="visStatus" style="margin-top:8px"></p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PASSPORT -->
+<section class="page" id="page-passport">
+<div class="wrap">
+  <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+    <div><h1 class="h-page" style="margin:0" data-i18n="nav_passport">Business Passport</h1><p class="note" data-i18n="passport_sub">Executive summary for lenders and supporters.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="go('advisory')" data-i18n="btn_edit_adv">Edit analysis</button>
+      <button type="button" class="btn btn-navy btn-sm" onclick="downloadReadiness(this)">🏦 Bank-ready report (PDF)</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="window.print()" data-i18n="btn_print">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+  <div id="passportBody"></div>
+</div>
+</section>
+
+<!-- INVEST -->
+<section class="page" id="page-invest">
+<div class="wrap">
+  <h1 class="h-page" data-i18n="invest_h1">GRAMMIND Invest</h1>
+  <p class="sub-page" data-i18n="invest_sub">Explore rural opportunities with clear financial assumptions.</p>
+
+  <div class="card pad" style="margin-bottom:18px">
+    <div class="filters">
+      <div class="field" style="margin:0"><label for="fState" data-i18n="lbl_state">State / UT</label><select id="fState" onchange="renderListings()"></select></div>
+      <div class="field" style="margin:0"><label for="fSector" data-i18n="lbl_biz_sector">Business Sector</label><select id="fSector" onchange="renderListings()"></select></div>
+      <div class="field" style="margin:0"><label for="fRisk" data-i18n="lbl_risk_pref">Risk Level</label><select id="fRisk" onchange="renderListings()"><option value="">All</option><option value="Low">Low</option><option value="Moderate">Moderate</option><option value="High">High</option></select></div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="resetFilters()" data-i18n="btn_reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="grid g3" id="listings"></div>
+</div>
+</section>
+
+<!-- MY FUNDING -->
+<section class="page" id="page-funding">
+<div class="wrap">
+  <h1 class="h-page" data-i18n="nav_funding">My Funding</h1>
+  <p class="sub-page" data-i18n="funding_sub">Funding progress and expressions of interest on your listed business.</p>
+  <div id="fundingBody"></div>
+</div>
+</section>
+
+<!-- PROFILE MODAL (Live Synced with Analyze My Business) -->
+<div class="modal" id="modalProfile" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
+  <div class="box">
+    <button type="button" class="close" onclick="closeModal('modalProfile')" aria-label="Close">×</button>
+    <h3 id="mpTitle">Profile &amp; Live Business Sync</h3>
+    <p class="note">Changes here sync immediately with <b>Analyze My Business</b>.</p>
+
+    <div class="ptabs" role="tablist">
+      <button type="button" class="ptab" id="ptab-ent" role="tab" aria-selected="true" onclick="switchProfileTab('ent')">Entrepreneur &amp; Business</button>
+      <button type="button" class="ptab" id="ptab-inv" role="tab" aria-selected="false" onclick="switchProfileTab('inv')">Investor Preferences</button>
+    </div>
+
+    <div class="ppanel" id="ppanel-ent">
+      <div class="frow">
+        <div class="field"><label for="pName" data-i18n="lbl_name">Entrepreneur Name</label><input type="text" id="pName" placeholder="Rajesh Kumar" oninput="syncFromProfile()"></div>
+        <div class="field"><label for="pUdyam">Udyam Number</label><input type="text" id="pUdyam" placeholder="UDYAM-TS-09-0014821" oninput="syncFromProfile()"></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label for="pState" data-i18n="lbl_state">State / UT</label><select id="pState" onchange="onProfileStateChange()"></select></div>
+        <div class="field"><label for="pDistrict" data-i18n="lbl_district">District</label><select id="pDistrict" onchange="onProfileDistrictChange()"></select></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label for="pCity" data-i18n="lbl_village">Village / Town</label><select id="pCity" onchange="onProfileCityChange()"></select></div>
+        <div class="field"><label for="pPin" data-i18n="lbl_pin">PIN Code</label><input type="text" id="pPin" inputmode="numeric" maxlength="6" autocomplete="postal-code" oninput="syncFromProfile(); pinTyped(this.value)"><div class="udyam-status" id="pPinNote" role="status" aria-live="polite"></div></div>
+      </div>
+      <div class="field"><label for="pSector" data-i18n="lbl_biz_sector">Business Sector</label><select id="pSector" onchange="onProfileSectorChange()"></select></div>
+      <div class="frow">
+        <div class="field"><label for="pPop" data-i18n="lbl_pop">Target Population</label><input type="number" id="pPop" min="0" step="500" inputmode="numeric" oninput="syncFromProfile()"></div>
+        <div class="field"><label for="pCap" data-i18n="lbl_capital">Own Capital (₹)</label><input type="number" id="pCap" min="0" step="5000" inputmode="numeric" oninput="syncFromProfile()"></div>
+      </div>
+      <div class="field"><label for="pCost" data-i18n="lbl_proj_cost">Project Cost (₹)</label><input type="number" id="pCost" min="0" step="5000" inputmode="numeric" oninput="syncFromProfile()"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" style="flex:1" onclick="saveAndGoAdvisory()">⚡ Save &amp; Analyze My Business</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('modalProfile')">Done</button>
+      </div>
+    </div>
+
+    <div class="ppanel" id="ppanel-inv" hidden>
+      <div class="field"><label for="ipName">Investor Name</label><input type="text" id="ipName" placeholder="A. Sharma"></div>
+      <div class="field"><label for="ipBudget">Funding Budget (₹)</label><input type="number" id="ipBudget" step="5000" placeholder="50000" inputmode="numeric"></div>
+      <div class="field"><label for="ipRisk">Risk Preference</label><select id="ipRisk"><option value="Low">Low</option><option value="Moderate" selected>Moderate</option><option value="High">High</option></select></div>
+      <button type="button" class="btn btn-navy" style="width:100%" onclick="saveInvestorPrefs()">Save Investor Preferences</button>
+    </div>
+  </div>
+</div>
+
+<!-- FUND MODAL -->
+<div class="modal" id="modalFund" role="dialog" aria-modal="true" aria-labelledby="mfTitle">
+  <div class="box">
+    <button type="button" class="close" onclick="closeModal('modalFund')" aria-label="Close">×</button>
+    <h3 id="mfTitle" data-i18n="btn_fund">Consider Funding</h3>
+    <p class="note" style="margin-bottom:12px">This records your interest only. No money moves through GRAMMIND.</p>
+    <div id="mfSummary"></div>
+    <div class="field" style="margin-top:12px">
+      <label for="mfAmount">Your Contribution (₹)</label>
+      <input type="number" id="mfAmount" step="1000" min="1000" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Funding Preference</label>
+      <div class="radio-row">
+        <label><input type="radio" name="mfPref" value="Revenue Share" checked><span>Revenue Share</span></label>
+        <label><input type="radio" name="mfPref" value="Profit Share"><span>Profit Share</span></label>
+        <label><input type="radio" name="mfPref" value="Discuss Terms"><span>Discuss Terms</span></label>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%" onclick="submitInterest()">Send Expression of Interest</button>
+  </div>
+</div>
+
+<!-- HELP MODAL -->
+<div class="modal" id="modalHelp" role="dialog" aria-modal="true" aria-labelledby="mhTitle">
+  <div class="box">
+    <button type="button" class="close" onclick="closeModal('modalHelp')" aria-label="Close">×</button>
+    <h3 id="mhTitle" data-i18n="modal_help_title">Help &amp; Support</h3>
+    <p class="note" style="margin-bottom:12px">How to use Business Advisory, Udyam Sync, Business Passport, and GRAMMIND Invest.</p>
+    <ul style="padding-left:18px;font-size:13.5px;line-height:1.65;margin-bottom:14px">
+      <li><b>Profile &amp; Business Sync:</b> Open Profile to update details or sync directly with Business Advisory.</li>
+      <li><b>11 Languages:</b> Switch languages anytime in the top bar (including Urdu RTL).</li>
+      <li><b>Stress Test:</b> Adjust price changes (down or up) and cost inflation before running your final analysis.</li>
+    </ul>
+    <div style="text-align:right"><button type="button" class="btn btn-navy btn-sm" onclick="closeModal('modalHelp')">Close</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/classic/js/app.js"></script>
+<script src="/classic/js/settings.js"></script>
+<script src="/classic/js/radar.js"></script>
+<script src="/classic/js/home.js"></script>
+<button type="button" id="gmChatBtn" class="no-print" aria-label="Chat with Gigi" aria-expanded="false" aria-controls="gmChat">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 44L26 14L46 32Z" fill="#F6B24A"/><path d="M76 44L74 14L54 32Z" fill="#F6B24A"/><ellipse cx="50" cy="56" rx="34" ry="30" fill="#F6B24A"/><ellipse cx="38" cy="54" rx="10" ry="12" fill="#1D2257"/><ellipse cx="62" cy="54" rx="10" ry="12" fill="#1D2257"/><circle cx="41" cy="49" r="4" fill="#fff"/><circle cx="65" cy="49" r="4" fill="#fff"/><ellipse cx="32" cy="66" rx="5" ry="3" fill="#FF8FA3" opacity=".8"/><ellipse cx="68" cy="66" rx="5" ry="3" fill="#FF8FA3" opacity=".8"/><path d="M47 68L53 68L50 72Z" fill="#E0685F"/><path d="M45 76Q50 80 55 76" stroke="#1D2257" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  <span class="dot" id="gmChatDot" hidden>1</span>
+</button>
+<section id="gmChat" class="no-print" role="dialog" aria-label="Chat with Gigi" hidden>
+  <header class="ch-head">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 44L26 14L46 32Z" fill="#F6B24A"/><path d="M76 44L74 14L54 32Z" fill="#F6B24A"/><ellipse cx="50" cy="56" rx="34" ry="30" fill="#F6B24A"/><ellipse cx="38" cy="54" rx="10" ry="12" fill="#1D2257"/><ellipse cx="62" cy="54" rx="10" ry="12" fill="#1D2257"/><circle cx="41" cy="49" r="4" fill="#fff"/><circle cx="65" cy="49" r="4" fill="#fff"/><ellipse cx="32" cy="66" rx="5" ry="3" fill="#FF8FA3" opacity=".8"/><ellipse cx="68" cy="66" rx="5" ry="3" fill="#FF8FA3" opacity=".8"/><path d="M47 68L53 68L50 72Z" fill="#E0685F"/><path d="M45 76Q50 80 55 76" stroke="#1D2257" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <div><b>Gigi</b><span id="gmChatSub">GRAMMIND helper · replies instantly</span></div>
+    <button type="button" id="gmChatClose" aria-label="Close chat">×</button>
+  </header>
+  <div class="ch-mode" id="gmChatMode" hidden></div>
+  <div class="ch-log" id="gmChatLog" aria-live="polite"></div>
+  <div class="ch-chips" id="gmChatChips"></div>
+  <form class="ch-form" id="gmChatForm" autocomplete="off">
+    <label for="gmChatIn" class="sr">Your message</label>
+    <input id="gmChatIn" maxlength="500" placeholder="Ask Gigi anything…">
+    <button type="submit" aria-label="Send">➤</button>
+  </form>
+  <div class="ch-count" id="gmChatCount"></div>
+</section>
+<script src="/classic/js/gigi.js"></script>
+<script src="/classic/js/embed.js"></script>
+<script src="/classic/js/translations.js"></script>
+<script src="/classic/js/planner.js"></script>
+<script src="/classic/js/report.js"></script>
+<script src="/classic/js/activity.js"></script>
+</body>
+</html>

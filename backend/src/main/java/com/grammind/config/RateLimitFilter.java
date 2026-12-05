@@ -8,7 +8,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import com.grammind.web.ClientIp;
+
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -39,6 +42,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("/api/report/", 10),
     };
 
+    private static final Set<String> COUNTED = Set.of("GET", "POST", "PUT", "DELETE");
+
     private record Window(long start, int count) {}
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
     private volatile long lastSweep = System.currentTimeMillis();
@@ -51,24 +56,25 @@ public class RateLimitFilter extends OncePerRequestFilter {
         for (Rule r : RULES) {
             if (path.startsWith(r.prefix())) { rule = r; break; }
         }
-        if (rule == null || !"GET".equals(req.getMethod()) && !"POST".equals(req.getMethod()) && !"PUT".equals(req.getMethod()) && !"DELETE".equals(req.getMethod())) {
+        // CORS pre-flight (OPTIONS) and HEAD are never counted
+        if (rule == null || !COUNTED.contains(req.getMethod())) {
             chain.doFilter(req, res);
             return;
         }
         long now = System.currentTimeMillis();
         sweep(now);
-        String key = rule.prefix() + "|" + req.getRemoteAddr();
-        boolean allowed = true;
+        // per visitor, not per proxy: behind Render every request comes from the same proxy address
+        String key = rule.prefix() + "|" + ClientIp.of(req);
         Window w = windows.compute(key, (k, old) -> {
             if (old == null || now - old.start() >= WINDOW_MS) return new Window(now, 1);
             return new Window(old.start(), old.count() + 1);
         });
-        if (w.count() > rule.perMinute()) allowed = false;
-        if (!allowed) {
+        if (w.count() > rule.perMinute()) {
             res.setStatus(429);
             res.setHeader("Retry-After", "60");
             res.setContentType("application/json");
-            res.getWriter().write("{\"error\":\"Too many requests. Please wait a minute and try again.\"}");
+            // "message" is the key every other API error uses, so the pages show this text instead of a generic error
+            res.getWriter().write("{\"message\":\"Too many requests. Please wait a minute and try again.\"}");
             return;
         }
         chain.doFilter(req, res);

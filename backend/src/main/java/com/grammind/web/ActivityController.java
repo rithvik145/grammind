@@ -13,7 +13,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.InetAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -69,7 +68,7 @@ public class ActivityController {
         String visitor = hash(client);
         String data = e.data() == null ? "{}" : e.data().toString();
         if (data.length() > MAX_DATA) data = "{\"note\":\"details too large to keep\"}";
-        String ip = ipOf(req);
+        String ip = ClientIp.of(req);
         jdbc.update("INSERT INTO activity_log(ts, visitor, kind, title, person_name, business, place, data, ip, location) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 System.currentTimeMillis(), visitor, e.kind(), cut(e.title(), 200), cut(e.name(), 80), cut(e.business(), 100), cut(e.place(), 150), data,
                 ip, locationOf(ip));
@@ -113,43 +112,11 @@ public class ActivityController {
         jdbc.update("DELETE FROM ip_places WHERE fetched < ?", System.currentTimeMillis() - GEO_KEEP_MS);
     }
 
-    // ---------- IP address and approximate place ----------
-
-    /**
-     * The visitor's address. A forwarded address is trusted only when the request came through a proxy on this machine
-     * or the hosting provider's private network. Proxies add addresses on the right, so the right-most public address is
-     * the one the first trusted proxy saw; anything further left was sent by the visitor and could be made up.
-     */
-    private static String ipOf(HttpServletRequest req) {
-        String remote = req.getRemoteAddr();
-        String fwd = req.getHeader("X-Forwarded-For");
-        if (fwd != null && !fwd.isBlank() && isLocal(remote)) {
-            String[] hops = fwd.split(",");
-            for (int i = hops.length - 1; i >= 0; i--) {
-                String hop = hops[i].strip().replaceFirst("^::ffff:", "");
-                if (!hop.matches("[0-9a-fA-F:.]{2,45}")) break;
-                if (!isLocal(hop)) return hop;
-                if (i == 0) return hop;
-            }
-        }
-        return remote == null ? "" : remote.replaceFirst("^::ffff:", "");
-    }
-
-    private static boolean isLocal(String ip) {
-        if (ip == null || ip.isBlank()) return true;
-        try {
-            if (!ip.matches("[0-9a-fA-F:.]{2,45}")) return true;
-            InetAddress a = InetAddress.getByName(ip);
-            return a.isLoopbackAddress() || a.isSiteLocalAddress() || a.isLinkLocalAddress() || a.isAnyLocalAddress()
-                    || ip.toLowerCase(Locale.ROOT).startsWith("fc") || ip.toLowerCase(Locale.ROOT).startsWith("fd");
-        } catch (Exception e) {
-            return true;
-        }
-    }
+    // ---------- approximate place for an IP ----------
 
     /** The cached place for an IP, or null while it is being looked up. */
     private String locationOf(String ip) {
-        if (isLocal(ip)) return LOCAL;
+        if (ClientIp.isLocal(ip)) return LOCAL;
         List<String> hit = jdbc.queryForList("SELECT location FROM ip_places WHERE ip = ? AND fetched > ?", String.class,
                 ip, System.currentTimeMillis() - GEO_KEEP_MS);
         if (!hit.isEmpty()) return hit.get(0);
